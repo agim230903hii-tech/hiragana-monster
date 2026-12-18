@@ -1,0 +1,5040 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ひらがなモンスター - ぜん46もじ へん -</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+  <style>
+    :root {
+      --bg-outer: #e9eef7;
+      --bg-app: #fffdf7;
+      --ink: #243044;
+      --ink-muted: #5d6a80;
+      --card: #ffffff;
+      --border: #dfe6f2;
+      --accent: #ff7b54;
+      --accent-dark: #e05a33;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --purple: #a855f7;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 6px 18px rgba(36, 48, 68, 0.08);
+      --radius: 20px;
+      --header-h: 58px;
+      --nav-h: 72px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 226, 173, 0.55), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(186, 225, 255, 0.55), transparent 45%),
+        var(--bg-outer);
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", "BIZ UDPGothic", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 36px rgba(36, 48, 68, 0.14);
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: var(--header-h);
+      background: rgba(255, 253, 247, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.02em;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+      box-shadow: 0 2px 0 var(--border);
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .icon-btn.muted {
+      background: #f1f5f9;
+      color: #94a3b8;
+    }
+
+    /* Main Screens */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 16px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      width: 100%;
+      height: var(--nav-h);
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      gap: 4px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .nav-btn .nav-ico {
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .nav-btn.active {
+      background: #fff2eb;
+      color: var(--accent-dark);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Shared Buttons */
+    .btn {
+      border: none;
+      border-radius: 18px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ff946e 0%, #ff7347 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #d95128;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #2563eb;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #059669;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #451a03;
+      box-shadow: 0 4px 0 #b45309;
+    }
+
+    .btn-light {
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 var(--border);
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #f87171 0%, #ef4444 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #b91c1c;
+    }
+
+    /* Monster Avatar & Animations */
+    .monster-svg-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: bob 2.4s ease-in-out infinite;
+    }
+
+    .monster-svg-wrap.slow-bob {
+      animation: bob 3s ease-in-out infinite;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-7px) scale(1.02, 0.98); }
+    }
+
+    @keyframes hitShake {
+      0% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+      20% { transform: translate(-8px, -4px) scale(0.92); filter: sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.1); }
+      45% { transform: translate(8px, 3px) scale(0.95); filter: sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.1); }
+      70% { transform: translate(-5px, 2px) scale(0.98); }
+      100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+    }
+
+    .hit-anim {
+      animation: hitShake 0.28s ease !important;
+    }
+
+    @keyframes attackLungeDown {
+      0% { transform: translateY(0); }
+      40% { transform: translateY(20px) scale(1.08); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes attackLungeUp {
+      0% { transform: translateY(0); }
+      40% { transform: translateY(-20px) scale(1.08); }
+      100% { transform: translateY(0); }
+    }
+
+    .lunge-down { animation: attackLungeDown 0.35s ease !important; }
+    .lunge-up { animation: attackLungeUp 0.35s ease !important; }
+
+    /* Home Screen */
+    .home-hero {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.95), rgba(255, 241, 214, 0.7) 70%),
+        linear-gradient(180deg, #fff8eb 0%, #ffeeda 100%);
+      border: 3px solid #f7dfc0;
+      border-radius: 26px;
+      padding: 18px 16px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .home-logo-sub {
+      display: inline-block;
+      background: #ff7b54;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .home-logo {
+      font-size: 26px;
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: 0.03em;
+      color: #243044;
+      text-shadow: 0 2px 0 #fff;
+    }
+
+    .partner-stage {
+      margin: 14px auto 8px;
+      width: 170px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .partner-shadow {
+      position: absolute;
+      bottom: 8px;
+      width: 96px;
+      height: 18px;
+      background: rgba(36, 48, 68, 0.12);
+      border-radius: 50%;
+    }
+
+    .partner-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.85);
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 2px solid #f3d7b3;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      min-height: 28px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+      color: #451a03;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.35);
+    }
+
+    .home-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .home-menu .btn {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 18px;
+      justify-content: space-between;
+    }
+
+    .home-menu .btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .home-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 18px;
+    }
+
+    .save-mini {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 6px;
+      font-family: inherit;
+    }
+
+    .cloud-btn {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cloud-btn.connected {
+      background: #ecfdf5;
+      border-color: #34d399;
+      color: #047857;
+    }
+
+    .cloud-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .cloud-form label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cloud-form input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .cloud-status-note {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+      text-align: left;
+      margin-bottom: 10px;
+    }
+
+    .reset-link:hover {
+      color: var(--danger);
+    }
+
+    /* Wild Screen */
+    #screen-wild {
+      padding: 0;
+      position: relative;
+    }
+
+    .wild-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, #dbeafe 0%, #f1f5f9 42%, #e6d5be 42.5%, #cfa97e 100%);
+    }
+
+    .room-decor {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .room-decor.hidden {
+      opacity: 0;
+    }
+
+    .room-window {
+      position: absolute;
+      top: 15%;
+      left: 8%;
+      width: 90px;
+      height: 82px;
+      background: linear-gradient(180deg, #93c5fd 0%, #e0f2fe 100%);
+      border: 6px solid #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .room-window::before,
+    .room-window::after {
+      content: "";
+      position: absolute;
+      background: #fff;
+    }
+
+    .room-window::before {
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      transform: translateX(-50%);
+    }
+
+    .room-window::after {
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 4px;
+      transform: translateY(-50%);
+    }
+
+    .room-shelf {
+      position: absolute;
+      top: 24%;
+      right: 8%;
+      width: 112px;
+      height: 12px;
+      background: #b08968;
+      border-radius: 6px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .room-shelf::before {
+      content: "あ";
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      width: 24px;
+      height: 30px;
+      background: #fca5a5;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .room-shelf::after {
+      content: "か";
+      position: absolute;
+      bottom: 12px;
+      left: 44px;
+      width: 24px;
+      height: 34px;
+      background: #fdba74;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .room-rug {
+      position: absolute;
+      bottom: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78%;
+      height: 76px;
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 50%;
+      border: 4px dashed rgba(255, 255, 255, 0.75);
+    }
+
+    #camera-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      background: #0f172a;
+    }
+
+    #camera-video.active {
+      display: block;
+    }
+
+    .wild-top-bar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 12px 0;
+      gap: 8px;
+    }
+
+    .cam-status-chip {
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .cam-toggle-btn {
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      font-family: inherit;
+    }
+
+    .cam-toggle-btn.on {
+      background: #10b981;
+      color: #fff;
+      border-color: #fff;
+    }
+
+    .wild-center {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+
+    .scan-frame {
+      width: 244px;
+      height: 244px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 26px;
+      transition: box-shadow 0.25s ease, background 0.25s ease;
+      overflow: hidden;
+    }
+
+    .scan-corner {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-color: #fff;
+      border-style: solid;
+      border-width: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+      transition: border-color 0.2s ease, transform 0.2s ease;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .scan-corner.tl { top: 0; left: 0; border-top-width: 6px; border-left-width: 6px; border-top-left-radius: 16px; }
+    .scan-corner.tr { top: 0; right: 0; border-top-width: 6px; border-right-width: 6px; border-top-right-radius: 16px; }
+    .scan-corner.bl { bottom: 0; left: 0; border-bottom-width: 6px; border-left-width: 6px; border-bottom-left-radius: 16px; }
+    .scan-corner.br { bottom: 0; right: 0; border-bottom-width: 6px; border-right-width: 6px; border-bottom-right-radius: 16px; }
+
+    .scan-frame.scanning {
+      background: rgba(254, 240, 138, 0.28);
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.5), 0 0 36px rgba(250, 204, 21, 0.85);
+    }
+
+    .scan-frame.scanning .scan-corner {
+      border-color: #facc15;
+      transform: scale(0.95);
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #facc15, transparent);
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .scan-frame.scanning .scan-line {
+      opacity: 1;
+      animation: scanSweep 0.6s linear infinite;
+    }
+
+    @keyframes scanSweep {
+      0% { top: 18px; }
+      100% { top: 222px; }
+    }
+
+    #ocr-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 22px;
+      display: none;
+      z-index: 1;
+    }
+
+    #ocr-canvas.visible {
+      display: block;
+    }
+
+    .ocr-progress-box {
+      position: relative;
+      z-index: 6;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      width: 210px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    .ocr-progress-box.active {
+      display: flex;
+    }
+
+    .ocr-progress-text {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .ocr-progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ocr-progress-bar {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #fde047, #34d399);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .wild-hint {
+      position: relative;
+      z-index: 3;
+      background: rgba(15, 23, 42, 0.58);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 14px;
+      text-align: center;
+      line-height: 1.5;
+      backdrop-filter: blur(4px);
+    }
+
+    .shutter-row {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      gap: 8px;
+      padding: 0 14px 10px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shutter-btn {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 14px;
+      border-radius: 999px;
+    }
+
+    .photo-pick-btn {
+      padding: 12px 14px;
+      font-size: 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Player HP & Danger FX in Wild Mode */
+    .wild-player-hud {
+      position: relative;
+      z-index: 6;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      border-radius: 14px;
+      padding: 6px 12px;
+      margin: 8px 14px 0;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      backdrop-filter: blur(4px);
+    }
+
+    .wild-player-hud.active {
+      display: flex;
+    }
+
+    .wild-player-hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .wild-player-hud.pinch {
+      border-color: #f87171;
+      animation: pinchPulse 0.7s ease-in-out infinite;
+    }
+
+    @keyframes pinchPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.15); }
+    }
+
+    .wild-viewport.player-hit {
+      animation: vpHitFlash 0.3s ease;
+    }
+
+    @keyframes vpHitFlash {
+      0% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); transform: translateX(0); }
+      25% { box-shadow: inset 0 0 0 18px rgba(239, 68, 68, 0.65); transform: translateX(-6px); }
+      60% { box-shadow: inset 0 0 0 10px rgba(239, 68, 68, 0.35); transform: translateX(6px); }
+      100% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); transform: translateX(0); }
+    }
+
+    .wild-viewport.pinch-border::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      box-shadow: inset 0 0 36px rgba(239, 68, 68, 0.65);
+      animation: pinchVignette 0.8s ease-in-out infinite;
+    }
+
+    @keyframes pinchVignette {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    .monster-telegraph {
+      animation: telegraphPulse 0.22s ease-in-out infinite !important;
+      filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.95));
+    }
+
+    @keyframes telegraphPulse {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.16) translateY(-6px); }
+    }
+
+    /* Encounter Overlay inside Wild Frame */
+    .wild-monster-area {
+      position: relative;
+      z-index: 3;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .wild-monster-area.active {
+      display: flex;
+    }
+
+    .wild-hud {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 6px 12px;
+      width: 196px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .wild-hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .hp-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(36, 48, 68, 0.15);
+    }
+
+    .hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #34d399, #10b981);
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .hp-fill.mid {
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+    }
+
+    .hp-fill.low {
+      background: linear-gradient(90deg, #f87171, #ef4444);
+    }
+
+    .wild-tap-target {
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      touch-action: manipulation;
+    }
+
+    .wild-tap-caption {
+      background: #ff7b54;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      animation: pulseScale 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseScale {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* Floating damage text */
+    .float-dmg {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow:
+        -2px -2px 0 #b91c1c,
+        2px -2px 0 #b91c1c,
+        -2px 2px 0 #b91c1c,
+        2px 2px 0 #b91c1c;
+      pointer-events: none;
+      z-index: 20;
+      animation: floatUp 0.65s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    .float-dmg.crit {
+      font-size: 30px;
+      color: #fef08a;
+      text-shadow:
+        -2px -2px 0 #b45309,
+        2px -2px 0 #b45309,
+        -2px 2px 0 #b45309,
+        2px 2px 0 #b45309;
+    }
+
+    .float-dmg.nice {
+      font-size: 26px;
+      color: #a7f3d0;
+      text-shadow:
+        -2px -2px 0 #047857,
+        2px -2px 0 #047857,
+        -2px 2px 0 #047857,
+        2px 2px 0 #047857;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+      25% { opacity: 1; transform: translate(-50%, -78%) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -140%) scale(0.95); }
+    }
+
+    /* Mock Scan Controls */
+    .wild-controls {
+      position: relative;
+      z-index: 6;
+      background: rgba(255, 253, 247, 0.96);
+      border-top: 2px solid var(--border);
+      padding: 10px 12px 12px;
+    }
+
+    .wild-controls-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .row-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      align-items: center;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .row-tabs::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .row-tabs::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .row-tab-btn {
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .row-tab-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .scan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .scan-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 13px;
+      padding: 8px 6px;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 0 var(--border);
+      transition: transform 0.1s ease;
+      font-family: inherit;
+    }
+
+    .scan-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .scan-btn .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .scan-btn.rand {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 2px 0 #d97706;
+      font-size: 13px;
+    }
+
+    /* Battle Screen */
+    .party-strip {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .party-strip-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .party-icons {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      min-height: 54px;
+    }
+
+    .mini-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .empty-guide {
+      background: #fff7ed;
+      border: 2px dashed #fdba74;
+      color: #c2410c;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stage-group-label {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      margin: 6px 0 8px 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 4px 0 var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage-card.cleared {
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, #fffdf4 0%, #fffbeb 100%);
+    }
+
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .stage-num {
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--blue);
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .stage-num.ka {
+      background: #f97316;
+    }
+
+    .stage-num.sa {
+      background: #e11d48;
+    }
+
+    .stage-num.ta { background: #b45309; }
+    .stage-num.na { background: #0d9488; }
+    .stage-num.ha { background: #db2777; }
+    .stage-num.ma { background: #7c3aed; }
+    .stage-num.ya { background: #ca8a04; }
+    .stage-num.ra { background: #0284c7; }
+    .stage-num.wa { background: #1e293b; }
+
+    .box-list {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      padding: 4px 2px;
+      margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .box-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .box-item.selected {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .box-item.new-catch {
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+
+    .box-item.new-catch.selected {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .box-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .box-item-name {
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .box-item-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .box-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .box-item.selected .box-check {
+      background: #ef4444;
+      border-color: #dc2626;
+    }
+
+    .dex-box-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff7ed;
+      border: 2px solid #fed7aa;
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #9a3412;
+    }
+
+    .stage-name {
+      font-size: 17px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .clear-badge {
+      background: #f59e0b;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .stage-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stage-enemies-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Battle Arena */
+    #battle-arena-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #battle-arena-view.active {
+      display: flex;
+    }
+
+    #battle-select-view {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #battle-select-view.hidden {
+      display: none;
+    }
+
+    .arena-field {
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.8), transparent 60%),
+        linear-gradient(180deg, #e0f2fe 0%, #dcfce7 55%, #bbf7d0 100%);
+      border: 3px solid #93c5fd;
+      border-radius: 24px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 360px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .arena-field {
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .arena-field.ally-turn {
+      background:
+        radial-gradient(circle at 50% 80%, rgba(191, 219, 254, 0.9), transparent 60%),
+        linear-gradient(180deg, #eff6ff 0%, #dbeafe 55%, #bfdbfe 100%);
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .arena-field.enemy-turn {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(254, 202, 202, 0.9), transparent 60%),
+        linear-gradient(180deg, #fef2f2 0%, #fee2e2 55%, #fecaca 100%);
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    }
+
+    .rps-panel {
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .rps-panel.ally-turn {
+      border-color: #3b82f6;
+      background: #f0f7ff;
+    }
+
+    .rps-panel.enemy-turn {
+      border-color: #ef4444;
+      background: #fff5f5;
+    }
+
+    .turn-banner {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: #fff;
+      align-self: center;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .turn-banner.ally { background: #2563eb; }
+    .turn-banner.enemy { background: #dc2626; }
+
+    .turn-order-badge {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2563eb;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      z-index: 3;
+    }
+
+    .turn-order-badge.enemy {
+      background: #dc2626;
+    }
+
+    .combatant-card.active-ally {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35), 0 6px 14px rgba(37, 99, 235, 0.2);
+      transform: translateY(-4px);
+    }
+
+    .combatant-card.active-enemy {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35), 0 6px 14px rgba(220, 38, 38, 0.2);
+      transform: translateY(4px);
+    }
+
+    .arena-row-label {
+      font-size: 11px;
+      font-weight: 900;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 2px 10px;
+      border-radius: 999px;
+      align-self: flex-start;
+      margin-bottom: 4px;
+    }
+
+    .combatant-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .combatant-card {
+      flex: 1;
+      max-width: 145px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid rgba(36, 48, 68, 0.16);
+      border-radius: 16px;
+      padding: 8px 6px;
+      text-align: center;
+      position: relative;
+      transition: opacity 0.25s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .combatant-card.front {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+
+    .combatant-card.ko {
+      opacity: 0.35;
+      filter: grayscale(1);
+    }
+
+    .combatant-name {
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .combatant-hp-text {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin: 2px 0 3px;
+    }
+
+    .action-burst-zone {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .boost-btn {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #451a03;
+      border: 3px solid #fff;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.55);
+      cursor: pointer;
+      animation: boostPop 0.18s ease, pulseScale 0.45s ease-in-out infinite;
+      font-family: inherit;
+    }
+
+    @keyframes boostPop {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .battle-log {
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      line-height: 1.4;
+      border: 2px solid #334155;
+    }
+
+    .hands-mini {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .hand-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .hand-chip.g { background: #fee2e2; border-color: #f87171; }
+    .hand-chip.c { background: #fef3c7; border-color: #fbbf24; }
+    .hand-chip.p { background: #dbeafe; border-color: #60a5fa; }
+
+    .rps-clash {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 62px;
+    }
+
+    .rps-vs-pill {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 26px;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      animation: boostPop 0.18s ease;
+    }
+
+    .rps-vs-pill.suspense {
+      background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+      border-color: #d97706;
+      font-size: 20px;
+      animation: suspenseBob 0.55s ease-in-out infinite;
+    }
+
+    @keyframes suspenseBob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.06); }
+    }
+
+    .rps-vs-mid {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink-muted);
+    }
+
+    .rps-result-badge {
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #fff;
+    }
+
+    .rps-result-badge.win { background: #10b981; }
+    .rps-result-badge.draw { background: #f59e0b; }
+    .rps-result-badge.lose { background: #ef4444; }
+
+    .rps-panel {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 10px 12px;
+      box-shadow: 0 3px 0 var(--border);
+    }
+
+    .turn-timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .turn-timer-num {
+      font-size: 13px;
+      font-weight: 900;
+      min-width: 46px;
+      color: var(--ink);
+      background: #f1f5f9;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      text-align: center;
+      padding: 2px 6px;
+    }
+
+    .turn-timer-num.urgent {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #f87171;
+      animation: pulseScale 0.4s ease-in-out infinite;
+    }
+
+    .turn-timer-track {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .turn-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #34d399, #10b981);
+      border-radius: 999px;
+      transition: width 0.2s linear, background 0.2s ease;
+    }
+
+    .turn-timer-fill.warn { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+    .turn-timer-fill.urgent { background: linear-gradient(90deg, #f87171, #ef4444); }
+
+    .rps-btn-row.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .rps-btn.guard { background: #ecfdf5; border-color: #34d399; box-shadow: 0 4px 0 #059669; }
+    .rps-btn.dodge { background: #f5f3ff; border-color: #a78bfa; box-shadow: 0 4px 0 #7c3aed; }
+
+    .rps-panel-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .rps-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .rps-btn {
+      border: 3px solid var(--border);
+      background: #fff;
+      border-radius: 16px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 0 var(--border);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .rps-btn .rps-ico { font-size: 28px; line-height: 1.1; }
+    .rps-btn .rps-lbl { font-size: 12px; font-weight: 900; color: var(--ink); }
+
+    .rps-btn.g { background: #fff5f5; border-color: #f87171; box-shadow: 0 4px 0 #dc2626; }
+    .rps-btn.c { background: #fffbeb; border-color: #fbbf24; box-shadow: 0 4px 0 #d97706; }
+    .rps-btn.p { background: #eff6ff; border-color: #60a5fa; box-shadow: 0 4px 0 #2563eb; }
+
+    .rps-btn:active { transform: translateY(3px); box-shadow: none; }
+    .rps-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .battle-log .log-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    /* Dex Screen */
+    .dex-summary {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .dex-section-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      margin: 10px 0 8px 4px;
+    }
+
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .dex-card {
+      background: #fff;
+      border: 3px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 10px;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 4px 0 var(--border);
+    }
+
+    .dex-card:active {
+      transform: translateY(2px);
+    }
+
+    .dex-card.uncaught {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      cursor: default;
+      opacity: 0.82;
+    }
+
+    .dex-card.in-team {
+      border-color: #ff7b54;
+      box-shadow: 0 4px 0 #ff7b54, 0 0 0 3px rgba(255, 123, 84, 0.22);
+      background: #fffaf5;
+    }
+
+    .rarity-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+
+    .rarity-badge.normal {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .rarity-badge.rare {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+
+    .rarity-badge.super {
+      background: linear-gradient(135deg, #fde047, #f59e0b, #ec4899);
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+      animation: pulseScale 0.9s ease-in-out infinite;
+    }
+
+    .dex-card.rarity-rare {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+    }
+
+    .dex-card.rarity-super {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fffdf0 0%, #fef3c7 100%);
+      box-shadow: 0 4px 0 #d97706, 0 0 14px rgba(251, 191, 36, 0.45);
+    }
+
+    .wild-rarity-glow.rare {
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.9));
+    }
+
+    .wild-rarity-glow.super {
+      filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.95));
+    }
+
+    .team-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #ff7b54;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .dex-role {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .dex-name {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 4px 0 2px;
+    }
+
+    .dex-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #334155;
+      background: #f8fafc;
+      padding: 6px;
+      border-radius: 10px;
+    }
+
+    .dex-count {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    .dex-tip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #1e293b;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 26px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+      border: 3px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0 0 8px;
+    }
+
+    .modal-visual {
+      margin: 10px auto 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-actions.row {
+      flex-direction: row;
+    }
+
+    .modal-actions .btn {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <button id="btn-home-top" class="icon-btn" type="button" aria-label="ホームへ戻る">🏠</button>
+      <div id="header-title" class="header-title">ひらがなモンスター</div>
+      <button id="btn-mute" class="icon-btn" type="button" aria-label="音声オンオフ">🔊</button>
+    </header>
+
+    <main>
+      <!-- ① ホーム画面 -->
+      <section id="screen-home" class="screen active">
+        <div class="home-hero">
+          <div class="home-logo-sub">ぜん46もじ コンプリートへん</div>
+          <h1 class="home-logo">ひらがなモンスター</h1>
+          <div class="partner-stage">
+            <div class="partner-shadow"></div>
+            <div id="home-partner-art"></div>
+          </div>
+          <div id="home-partner-label" class="partner-label">あいぼう：？</div>
+          <div id="home-badges" class="badge-row"></div>
+        </div>
+
+        <div class="home-menu">
+          <button id="btn-go-wild" class="btn btn-green" type="button">
+            <span class="btn-left"><span>📷</span><span>やせいモード（カメラ）</span></span>
+            <span>▶</span>
+          </button>
+          <button id="btn-go-battle" class="btn btn-primary" type="button">
+            <span class="btn-left"><span>⚔️</span><span>バトルステージ</span></span>
+            <span>▶</span>
+          </button>
+          <button id="btn-go-dex" class="btn btn-blue" type="button">
+            <span class="btn-left"><span>📘</span><span>ずかん ＆ チーム</span></span>
+            <span>▶</span>
+          </button>
+        </div>
+
+        <div class="home-footer-row" style="gap:8px; flex-wrap:wrap;">
+          <button id="btn-open-cloud" class="cloud-btn" type="button">☁️ かぞくデータ</button>
+          <span id="home-progress" class="save-mini">ずかん 0/46・クリア 0/24</span>
+          <button id="btn-open-reset" class="reset-link" type="button">セーブデータ初期化</button>
+        </div>
+      </section>
+
+      <!-- ② 野生モード画面 -->
+      <section id="screen-wild" class="screen">
+        <div class="wild-viewport">
+          <div id="room-decor" class="room-decor">
+            <div class="room-window"></div>
+            <div class="room-shelf"></div>
+            <div class="room-rug"></div>
+          </div>
+          <video id="camera-video" autoplay playsinline muted></video>
+
+          <div class="wild-top-bar">
+            <span id="cam-status" class="cam-status-chip">テストはいけい</span>
+            <button id="btn-toggle-cam" class="cam-toggle-btn" type="button">カメラをオンにする</button>
+          </div>
+
+          <div id="wild-player-hud" class="wild-player-hud">
+            <div class="wild-player-hud-top">
+              <span>❤️ あなたの HP</span>
+              <span id="wild-player-hp-text">10 / 10</span>
+            </div>
+            <div class="hp-bar">
+              <div id="wild-player-hp-fill" class="hp-fill" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="wild-center">
+            <div id="scan-frame" class="scan-frame">
+              <canvas id="ocr-canvas" width="244" height="244"></canvas>
+              <div class="scan-corner tl"></div>
+              <div class="scan-corner tr"></div>
+              <div class="scan-corner bl"></div>
+              <div class="scan-corner br"></div>
+              <div class="scan-line"></div>
+
+              <div id="wild-idle-hint" class="wild-hint">
+                わくのなかに ひらがなを うつして<br />「しゃしんをとる」か<br />したのボタンを おしてね！
+              </div>
+
+              <div id="ocr-progress-box" class="ocr-progress-box">
+                <div id="ocr-progress-text" class="ocr-progress-text">もじを よみとりちゅう…</div>
+                <div class="ocr-progress-track">
+                  <div id="ocr-progress-bar" class="ocr-progress-bar"></div>
+                </div>
+              </div>
+
+              <div id="wild-monster-area" class="wild-monster-area">
+                <div class="wild-hud">
+                  <div class="wild-hud-top">
+                    <span id="wild-name">アッチー</span>
+                    <span id="wild-hp-text">10 / 10</span>
+                  </div>
+                  <div class="hp-bar">
+                    <div id="wild-hp-fill" class="hp-fill" style="width: 100%;"></div>
+                  </div>
+                </div>
+                <div id="wild-tap-target" class="wild-tap-target" role="button" aria-label="モンスターをタップしてこうげき">
+                  <div id="wild-monster-art"></div>
+                </div>
+                <div class="wild-tap-caption">タップして つかまえろ！</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="shutter-row">
+            <button id="btn-shutter" class="btn btn-gold shutter-btn" type="button">📸 しゃしんをとって よみとる</button>
+            <button id="btn-pick-photo" class="btn btn-light photo-pick-btn" type="button">🖼️ えらぶ</button>
+            <input id="photo-file-input" type="file" accept="image/*" capture="environment" hidden />
+          </div>
+
+          <div class="wild-controls">
+            <div class="wild-controls-title">
+              <span>🔍 もじボタン（テスト・てうち）</span>
+              <span id="wild-scan-state">たいきちゅう</span>
+            </div>
+            <div class="row-tabs">
+              <button class="row-tab-btn active" type="button" data-row-tab="a">あ行</button>
+              <button class="row-tab-btn" type="button" data-row-tab="ka">か行</button>
+              <button class="row-tab-btn" type="button" data-row-tab="sa">さ行</button>
+              <button class="row-tab-btn" type="button" data-row-tab="ta">た行</button>
+              <button class="row-tab-btn" type="button" data-row-tab="na">な行</button>
+              <button class="row-tab-btn" type="button" data-row-tab="ha">は行</button>
+              <button class="row-tab-btn" type="button" data-row-tab="ma">ま行</button>
+              <button class="row-tab-btn" type="button" data-row-tab="ya">や行</button>
+              <button class="row-tab-btn" type="button" data-row-tab="ra">ら行</button>
+              <button class="row-tab-btn" type="button" data-row-tab="wa">わ行</button>
+            </div>
+            <div id="scan-grid" class="scan-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ③ バトルステージ画面 -->
+      <section id="screen-battle" class="screen">
+        <div id="battle-select-view">
+          <div class="party-strip">
+            <div class="party-strip-title">
+              <span>しゅつげき チーム</span>
+              <span id="battle-party-count">0 / 3</span>
+            </div>
+            <div id="battle-party-icons" class="party-icons"></div>
+          </div>
+          <div id="stage-list" class="stage-list"></div>
+        </div>
+
+        <div id="battle-arena-view">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div id="arena-stage-title" style="font-size:15px; font-weight:900;">Stage 1</div>
+            <button id="btn-battle-quit" class="btn btn-light" type="button" style="padding:7px 12px; font-size:12px;">にげる</button>
+          </div>
+
+          <div id="arena-field" class="arena-field ally-turn">
+            <div id="turn-banner" class="turn-banner ally">🔵 みかたの こうげきターン</div>
+            <div>
+              <div class="arena-row-label">てきモンスター</div>
+              <div id="arena-enemies" class="combatant-row"></div>
+            </div>
+
+            <div class="action-burst-zone">
+              <div id="rps-clash" class="rps-clash">
+                <div class="wild-hint" style="font-size:12px; padding:6px 12px;">したから だす てを えらんでね！</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="arena-row-label">みかたパーティー</div>
+              <div id="arena-allies" class="combatant-row"></div>
+            </div>
+          </div>
+
+          <div id="rps-panel" class="rps-panel ally-turn">
+            <div class="turn-timer-wrap">
+              <span id="turn-timer-num" class="turn-timer-num">59s</span>
+              <div class="turn-timer-track">
+                <div id="turn-timer-fill" class="turn-timer-fill"></div>
+              </div>
+            </div>
+            <div id="rps-panel-title" class="rps-panel-title">じゃんけんの てを えらぼう！</div>
+            <div id="rps-btn-row" class="rps-btn-row"></div>
+          </div>
+
+          <div id="battle-log" class="battle-log">
+            <div id="battle-log-main">バトル かいし！</div>
+            <div id="battle-log-sub" class="log-sub">てきの てもちを みて てを えらぼう！</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ④ ずかん＆チーム画面 -->
+      <section id="screen-dex" class="screen">
+        <div class="dex-summary">
+          <span id="dex-caught-text">つかまえた かず：0 / 46</span>
+          <span id="dex-team-text">チーム：0 / 3</span>
+        </div>
+        <div class="dex-box-bar">
+          <span id="dex-box-text">📦 もちもの BOX：0 / 99</span>
+          <button id="btn-open-box-manage" class="btn btn-light" type="button" style="padding:5px 10px; font-size:11px;">やせいにかえす</button>
+        </div>
+        <div id="dex-container"></div>
+        <p class="dex-tip">つかまえた カードを タップすると、しゅつげき チームの ON/OFF を きりかえられます（さいだい 3たい）。</p>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="メインナビゲーション">
+      <button class="nav-btn active" type="button" data-nav="home">
+        <span class="nav-ico">🏠</span><span>ホーム</span>
+      </button>
+      <button class="nav-btn" type="button" data-nav="wild">
+        <span class="nav-ico">📷</span><span>やせい</span>
+      </button>
+      <button class="nav-btn" type="button" data-nav="battle">
+        <span class="nav-ico">⚔️</span><span>バトル</span>
+      </button>
+      <button class="nav-btn" type="button" data-nav="dex">
+        <span class="nav-ico">📘</span><span>ずかん</span>
+      </button>
+    </nav>
+
+    <!-- In-app Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Reusable Modal -->
+    <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2 id="modal-title" class="modal-title"></h2>
+        <div id="modal-visual" class="modal-visual"></div>
+        <div id="modal-body" class="modal-body"></div>
+        <div id="modal-actions" class="modal-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SAVE_KEY = 'hiragana_monster_save_v1';
+      const CLOUD_CFG_KEY = 'hiragana_monster_cloud_cfg_v1';
+      // 家族全員に配るHTMLに GASのウェブアプリURL(.../exec) を貼っておくと、入力不要で使えます
+      const DEFAULT_CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbwXlC7Oy1chkShBKfCQ4HvvNJYHQ5MVV-4cDJy26hQl-mUZJEqAJ2tqxJ9ikUIlWyFVaA/exec';
+
+      const MONSTERS = {
+        a:  { id: 'a',  row: 'a',  char: 'あ', name: 'アッチー',   color: '#ef4444', dark: '#991b1b', role: 'バランス',   wildHpMin: 8,  wildHpMax: 15, baseHp: 30, baseAtk: 10 },
+        i:  { id: 'i',  row: 'a',  char: 'い', name: 'イワん',     color: '#3b82f6', dark: '#1e40af', role: 'タンク',     wildHpMin: 12, wildHpMax: 20, baseHp: 45, baseAtk: 6  },
+        u:  { id: 'u',  row: 'a',  char: 'う', name: 'ウネリン',   color: '#10b981', dark: '#065f46', role: 'スピード',   wildHpMin: 6,  wildHpMax: 12, baseHp: 25, baseAtk: 8  },
+        e:  { id: 'e',  row: 'a',  char: 'え', name: 'エノキッド', color: '#a855f7', dark: '#6b21a8', role: 'トリッキー', wildHpMin: 10, wildHpMax: 16, baseHp: 28, baseAtk: 11 },
+        o:  { id: 'o',  row: 'a',  char: 'お', name: 'オーロラ王', color: '#f59e0b', dark: '#92400e', role: 'エース',     wildHpMin: 15, wildHpMax: 25, baseHp: 35, baseAtk: 13 },
+        ka: { id: 'ka', row: 'ka', char: 'か', name: 'カブトん',   color: '#f97316', dark: '#9a3412', role: 'パワー',     wildHpMin: 11, wildHpMax: 18, baseHp: 34, baseAtk: 12 },
+        ki: { id: 'ki', row: 'ka', char: 'き', name: 'キッツン',   color: '#84cc16', dark: '#3f6212', role: 'バランス',   wildHpMin: 9,  wildHpMax: 16, baseHp: 32, baseAtk: 9  },
+        ku: { id: 'ku', row: 'ka', char: 'く', name: 'クモリン',   color: '#06b6d4', dark: '#155e75', role: 'スピード',   wildHpMin: 7,  wildHpMax: 14, baseHp: 27, baseAtk: 10 },
+        ke: { id: 'ke', row: 'ka', char: 'け', name: 'ケロケロん', color: '#22c55e', dark: '#166534', role: 'タンク',     wildHpMin: 13, wildHpMax: 22, baseHp: 48, baseAtk: 7  },
+        ko: { id: 'ko', row: 'ka', char: 'こ', name: 'コメッチ',   color: '#ec4899', dark: '#9d174d', role: 'エース',     wildHpMin: 16, wildHpMax: 26, baseHp: 38, baseAtk: 14 },
+        sa: { id: 'sa', row: 'sa', char: 'さ', name: 'サムライん', color: '#e11d48', dark: '#881337', role: 'アタッカー', wildHpMin: 12, wildHpMax: 20, baseHp: 33, baseAtk: 13 },
+        shi:{ id: 'shi',row: 'sa', char: 'し', name: 'シロクマン', color: '#38bdf8', dark: '#0369a1', role: 'タンク',     wildHpMin: 14, wildHpMax: 24, baseHp: 50, baseAtk: 8  },
+        su: { id: 'su', row: 'sa', char: 'す', name: 'スイカン',   color: '#16a34a', dark: '#14532d', role: 'バランス',   wildHpMin: 10, wildHpMax: 18, baseHp: 36, baseAtk: 10 },
+        se: { id: 'se', row: 'sa', char: 'せ', name: 'セミマル',   color: '#facc15', dark: '#854d0e', role: 'スピード',   wildHpMin: 8,  wildHpMax: 16, baseHp: 29, baseAtk: 12 },
+        so: { id: 'so', row: 'sa', char: 'そ', name: 'ソラキング', color: '#6366f1', dark: '#312e81', role: 'エース',     wildHpMin: 18, wildHpMax: 28, baseHp: 42, baseAtk: 15 },
+        ta: { id: 'ta', row: 'ta', char: 'た', name: 'タヌキチ',   color: '#b45309', dark: '#78350f', role: 'バランス',   wildHpMin: 13, wildHpMax: 22, baseHp: 38, baseAtk: 12 },
+        chi:{ id: 'chi',row: 'ta', char: 'ち', name: 'チータん',   color: '#f59e0b', dark: '#92400e', role: 'スピード',   wildHpMin: 10, wildHpMax: 18, baseHp: 31, baseAtk: 14 },
+        tsu:{ id: 'tsu',row: 'ta', char: 'つ', name: 'ツキマル',   color: '#64748b', dark: '#334155', role: 'タンク',     wildHpMin: 16, wildHpMax: 26, baseHp: 54, baseAtk: 9  },
+        te: { id: 'te', row: 'ta', char: 'て', name: 'テンテン',   color: '#ec4899', dark: '#9d174d', role: 'トリッキー', wildHpMin: 12, wildHpMax: 20, baseHp: 35, baseAtk: 13 },
+        to: { id: 'to', row: 'ta', char: 'と', name: 'トラキング', color: '#ea580c', dark: '#7c2d12', role: 'エース',     wildHpMin: 20, wildHpMax: 30, baseHp: 46, baseAtk: 16 },
+        // な行
+        na: { id: 'na', row: 'na', char: 'な', name: 'ナマズん',   color: '#0d9488', dark: '#115e59', role: 'タンク',     wildHpMin: 12, wildHpMax: 20, baseHp: 44, baseAtk: 11 },
+        ni: { id: 'ni', row: 'na', char: 'に', name: 'ニンジン丸', color: '#ea580c', dark: '#7c2d12', role: 'バランス',   wildHpMin: 10, wildHpMax: 18, baseHp: 34, baseAtk: 12 },
+        nu: { id: 'nu', row: 'na', char: 'ぬ', name: 'ヌイグルミ', color: '#f472b6', dark: '#9d174d', role: 'トリッキー', wildHpMin: 11, wildHpMax: 19, baseHp: 38, baseAtk: 10 },
+        ne: { id: 'ne', row: 'na', char: 'ね', name: 'ネコマル',   color: '#fbbf24', dark: '#92400e', role: 'スピード',   wildHpMin: 9,  wildHpMax: 16, baseHp: 32, baseAtk: 13 },
+        no: { id: 'no', row: 'na', char: 'の', name: 'ノッコ王',   color: '#14b8a6', dark: '#134e4a', role: 'エース',     wildHpMin: 16, wildHpMax: 26, baseHp: 45, baseAtk: 15 },
+        // は行
+        ha: { id: 'ha', row: 'ha', char: 'は', name: 'ハチッチ',   color: '#eab308', dark: '#854d0e', role: 'スピード',   wildHpMin: 9,  wildHpMax: 16, baseHp: 30, baseAtk: 13 },
+        hi: { id: 'hi', row: 'ha', char: 'ひ', name: 'ヒヨコん',   color: '#fde047', dark: '#a16207', role: 'バランス',   wildHpMin: 8,  wildHpMax: 15, baseHp: 28, baseAtk: 11 },
+        fu: { id: 'fu', row: 'ha', char: 'ふ', name: 'フクロウ長', color: '#78716c', dark: '#292524', role: 'タンク',     wildHpMin: 14, wildHpMax: 22, baseHp: 48, baseAtk: 10 },
+        he: { id: 'he', row: 'ha', char: 'へ', name: 'ヘビリン',   color: '#65a30d', dark: '#365314', role: 'トリッキー', wildHpMin: 11, wildHpMax: 19, baseHp: 35, baseAtk: 14 },
+        ho: { id: 'ho', row: 'ha', char: 'ほ', name: 'ホシゾラ王', color: '#db2777', dark: '#831843', role: 'エース',     wildHpMin: 18, wildHpMax: 28, baseHp: 46, baseAtk: 16 },
+        // ま行
+        ma: { id: 'ma', row: 'ma', char: 'ま', name: 'マメッチ',   color: '#22c55e', dark: '#14532d', role: 'バランス',   wildHpMin: 10, wildHpMax: 17, baseHp: 33, baseAtk: 11 },
+        mi: { id: 'mi', row: 'ma', char: 'み', name: 'ミツバチ丸', color: '#f59e0b', dark: '#78350f', role: 'スピード',   wildHpMin: 10, wildHpMax: 18, baseHp: 32, baseAtk: 13 },
+        mu: { id: 'mu', row: 'ma', char: 'む', name: 'ムシキング', color: '#7c3aed', dark: '#4c1d95', role: 'パワー',     wildHpMin: 13, wildHpMax: 21, baseHp: 40, baseAtk: 14 },
+        me: { id: 'me', row: 'ma', char: 'め', name: 'メダカん',   color: '#0ea5e9', dark: '#075985', role: 'トリッキー', wildHpMin: 9,  wildHpMax: 16, baseHp: 29, baseAtk: 12 },
+        mo: { id: 'mo', row: 'ma', char: 'も', name: 'モモキング', color: '#ec4899', dark: '#831843', role: 'エース',     wildHpMin: 17, wildHpMax: 27, baseHp: 45, baseAtk: 16 },
+        // や行
+        ya: { id: 'ya', row: 'ya', char: 'や', name: 'ヤギマル',   color: '#a3a3a3', dark: '#404040', role: 'バランス',   wildHpMin: 11, wildHpMax: 19, baseHp: 36, baseAtk: 12 },
+        yu: { id: 'yu', row: 'ya', char: 'ゆ', name: 'ユキダルマ', color: '#60a5fa', dark: '#1e3a8a', role: 'タンク',     wildHpMin: 15, wildHpMax: 24, baseHp: 52, baseAtk: 10 },
+        yo: { id: 'yo', row: 'ya', char: 'よ', name: 'ヨゾラ王',   color: '#4f46e5', dark: '#1e1b4b', role: 'エース',     wildHpMin: 18, wildHpMax: 28, baseHp: 47, baseAtk: 17 },
+        // ら行
+        ra: { id: 'ra', row: 'ra', char: 'ら', name: 'ライオン丸', color: '#f97316', dark: '#7c2d12', role: 'パワー',     wildHpMin: 14, wildHpMax: 22, baseHp: 42, baseAtk: 15 },
+        ri: { id: 'ri', row: 'ra', char: 'り', name: 'リスッチ',   color: '#d97706', dark: '#78350f', role: 'スピード',   wildHpMin: 9,  wildHpMax: 16, baseHp: 31, baseAtk: 13 },
+        ru: { id: 'ru', row: 'ra', char: 'る', name: 'ルビーん',   color: '#e11d48', dark: '#881337', role: 'トリッキー', wildHpMin: 12, wildHpMax: 20, baseHp: 36, baseAtk: 14 },
+        re: { id: 're', row: 'ra', char: 'れ', name: 'レモン丸',   color: '#facc15', dark: '#854d0e', role: 'バランス',   wildHpMin: 10, wildHpMax: 18, baseHp: 34, baseAtk: 12 },
+        ro: { id: 'ro', row: 'ra', char: 'ろ', name: 'ロケット王', color: '#0284c7', dark: '#0c4a6e', role: 'エース',     wildHpMin: 19, wildHpMax: 29, baseHp: 48, baseAtk: 17 },
+        // わ行
+        wa: { id: 'wa', row: 'wa', char: 'わ', name: 'ワニガミ',   color: '#16a34a', dark: '#14532d', role: 'パワー',     wildHpMin: 16, wildHpMax: 26, baseHp: 48, baseAtk: 16 },
+        wo: { id: 'wo', row: 'wa', char: 'を', name: 'ヲトギ王',   color: '#9333ea', dark: '#3b0764', role: 'トリッキー', wildHpMin: 18, wildHpMax: 28, baseHp: 46, baseAtk: 17 },
+        nn: { id: 'nn', row: 'wa', char: 'ん', name: 'ンゴッド',   color: '#0f172a', dark: '#000000', role: 'レジェンド', wildHpMin: 22, wildHpMax: 32, baseHp: 58, baseAtk: 20 }
+      };
+
+      const MAX_BOX_SIZE = 99;
+
+      const ROW_GROUPS = [
+        { key: 'a',  label: 'あ行（あ・い・う・え・お）', ids: ['a', 'i', 'u', 'e', 'o'] },
+        { key: 'ka', label: 'か行（か・き・く・け・こ）', ids: ['ka', 'ki', 'ku', 'ke', 'ko'] },
+        { key: 'sa', label: 'さ行（さ・し・す・せ・そ）', ids: ['sa', 'shi', 'su', 'se', 'so'] },
+        { key: 'ta', label: 'た行（た・ち・つ・て・と）', ids: ['ta', 'chi', 'tsu', 'te', 'to'] },
+        { key: 'na', label: 'な行（な・に・ぬ・ね・の）', ids: ['na', 'ni', 'nu', 'ne', 'no'] },
+        { key: 'ha', label: 'は行（は・ひ・ふ・へ・ほ）', ids: ['ha', 'hi', 'fu', 'he', 'ho'] },
+        { key: 'ma', label: 'ま行（ま・み・む・め・も）', ids: ['ma', 'mi', 'mu', 'me', 'mo'] },
+        { key: 'ya', label: 'や行（や・ゆ・よ）',         ids: ['ya', 'yu', 'yo'] },
+        { key: 'ra', label: 'ら行（ら・り・る・れ・ろ）', ids: ['ra', 'ri', 'ru', 're', 'ro'] },
+        { key: 'wa', label: 'わ行（わ・を・ん）',         ids: ['wa', 'wo', 'nn'] }
+      ];
+
+      const MONSTER_ORDER = ROW_GROUPS.flatMap((g) => g.ids);
+
+      // ひらがな（＋カタカナのゆらぎも吸収）→ モンスターID対応表
+      const CHAR_TO_ID = {
+        'あ': 'a', 'ア': 'a', 'ぁ': 'a', 'ァ': 'a',
+        'い': 'i', 'イ': 'i', 'ぃ': 'i', 'ィ': 'i',
+        'う': 'u', 'ウ': 'u', 'ぅ': 'u', 'ゥ': 'u',
+        'え': 'e', 'エ': 'e', 'ぇ': 'e', 'ェ': 'e',
+        'お': 'o', 'オ': 'o', 'ぉ': 'o', 'ォ': 'o',
+        'か': 'ka', 'カ': 'ka', 'が': 'ka', 'ガ': 'ka',
+        'き': 'ki', 'キ': 'ki', 'ぎ': 'ki', 'ギ': 'ki',
+        'く': 'ku', 'ク': 'ku', 'ぐ': 'ku', 'グ': 'ku',
+        'け': 'ke', 'ケ': 'ke', 'げ': 'ke', 'ゲ': 'ke',
+        'こ': 'ko', 'コ': 'ko', 'ご': 'ko', 'ゴ': 'ko',
+        'さ': 'sa', 'サ': 'sa', 'ざ': 'sa', 'ザ': 'sa',
+        'し': 'shi','シ': 'shi','じ': 'shi','ジ': 'shi',
+        'す': 'su', 'ス': 'su', 'ず': 'su', 'ズ': 'su',
+        'せ': 'se', 'セ': 'se', 'ぜ': 'se', 'ゼ': 'se',
+        'そ': 'so', 'ソ': 'so', 'ぞ': 'so', 'ゾ': 'so',
+        'た': 'ta', 'タ': 'ta', 'だ': 'ta', 'ダ': 'ta',
+        'ち': 'chi','チ': 'chi','ぢ': 'chi','ヂ': 'chi',
+        'つ': 'tsu','ツ': 'tsu','づ': 'tsu','ヅ': 'tsu','っ': 'tsu','ッ': 'tsu',
+        'て': 'te', 'テ': 'te', 'で': 'te', 'デ': 'te',
+        'と': 'to', 'ト': 'to', 'ど': 'to', 'ド': 'to',
+        'な': 'na', 'ナ': 'na', 'に': 'ni', 'ニ': 'ni', 'ぬ': 'nu', 'ヌ': 'nu', 'ね': 'ne', 'ネ': 'ne', 'の': 'no', 'ノ': 'no',
+        'は': 'ha', 'ハ': 'ha', 'ば': 'ha', 'バ': 'ha', 'ぱ': 'ha', 'パ': 'ha',
+        'ひ': 'hi', 'ヒ': 'hi', 'び': 'hi', 'ビ': 'hi', 'ぴ': 'hi', 'ピ': 'hi',
+        'ふ': 'fu', 'フ': 'fu', 'ぶ': 'fu', 'ブ': 'fu', 'ぷ': 'fu', 'プ': 'fu',
+        'へ': 'he', 'ヘ': 'he', 'べ': 'he', 'ベ': 'he', 'ぺ': 'he', 'ペ': 'he',
+        'ほ': 'ho', 'ホ': 'ho', 'ぼ': 'ho', 'ボ': 'ho', 'ぽ': 'ho', 'ポ': 'ho',
+        'ま': 'ma', 'マ': 'ma', 'み': 'mi', 'ミ': 'mi', 'む': 'mu', 'ム': 'mu', 'め': 'me', 'メ': 'me', 'も': 'mo', 'モ': 'mo',
+        'や': 'ya', 'ヤ': 'ya', 'ゃ': 'ya', 'ャ': 'ya',
+        'ゆ': 'yu', 'ユ': 'yu', 'ゅ': 'yu', 'ュ': 'yu',
+        'よ': 'yo', 'ヨ': 'yo', 'ょ': 'yo', 'ョ': 'yo',
+        'ら': 'ra', 'ラ': 'ra', 'り': 'ri', 'リ': 'ri', 'る': 'ru', 'ル': 'ru', 'れ': 're', 'レ': 're', 'ろ': 'ro', 'ロ': 'ro',
+        'わ': 'wa', 'ワ': 'wa', 'ゎ': 'wa', 'ヮ': 'wa',
+        'を': 'wo', 'ヲ': 'wo',
+        'ん': 'nn', 'ン': 'nn'
+      };
+
+      const STAGES = [
+        {
+          id: 1,
+          row: 'a',
+          name: 'はじまりの はらっぱ',
+          enemies: [{ id: 'a', hp: 20, atk: 5 }],
+          rewardText: '初クリアで EXP +2 / 全員HP回復',
+          expReward: 2,
+          badge: null
+        },
+        {
+          id: 2,
+          row: 'a',
+          name: 'いしの なかまたち',
+          enemies: [{ id: 'i', hp: 25, atk: 4 }, { id: 'u', hp: 20, atk: 6 }],
+          rewardText: '初クリアで EXP +3',
+          expReward: 3,
+          badge: null
+        },
+        {
+          id: 3,
+          row: 'a',
+          name: 'あ行の ボス『お』',
+          enemies: [{ id: 'e', hp: 26, atk: 6 }, { id: 'o', hp: 45, atk: 8 }],
+          rewardText: '初クリアで「あ行マスター」バッジ解放',
+          expReward: 0,
+          badge: 'あ行マスター'
+        },
+        {
+          id: 4,
+          row: 'ka',
+          name: 'かぜの もり',
+          enemies: [{ id: 'ka', hp: 32, atk: 7 }, { id: 'ki', hp: 28, atk: 6 }],
+          rewardText: '初クリアで EXP +3',
+          expReward: 3,
+          badge: null
+        },
+        {
+          id: 5,
+          row: 'ka',
+          name: 'くもの うえの ひろば',
+          enemies: [{ id: 'ku', hp: 30, atk: 8 }, { id: 'ke', hp: 46, atk: 6 }],
+          rewardText: '初クリアで EXP +4',
+          expReward: 4,
+          badge: null
+        },
+        {
+          id: 6,
+          row: 'ka',
+          name: 'か行の ボス『こ』',
+          enemies: [{ id: 'ka', hp: 36, atk: 8 }, { id: 'ko', hp: 58, atk: 10 }],
+          rewardText: '初クリアで「か行マスター」バッジ解放',
+          expReward: 0,
+          badge: 'か行マスター'
+        },
+        {
+          id: 7,
+          row: 'sa',
+          name: 'さむらいの とりで',
+          enemies: [{ id: 'sa', hp: 38, atk: 8 }, { id: 'shi', hp: 44, atk: 7 }],
+          rewardText: '初クリアで EXP +4',
+          expReward: 4,
+          badge: null
+        },
+        {
+          id: 8,
+          row: 'sa',
+          name: 'すいかと せみの しま',
+          enemies: [{ id: 'su', hp: 36, atk: 9 }, { id: 'se', hp: 32, atk: 10 }],
+          rewardText: '初クリアで EXP +5',
+          expReward: 5,
+          badge: null
+        },
+        {
+          id: 9,
+          row: 'sa',
+          name: 'さ行の ボス『そ』',
+          enemies: [{ id: 'sa', hp: 40, atk: 9 }, { id: 'so', hp: 68, atk: 12 }],
+          rewardText: '初クリアで「さ行マスター」バッジ解放',
+          expReward: 0,
+          badge: 'さ行マスター'
+        },
+        {
+          id: 10,
+          row: 'ta',
+          name: 'たぬきの もり',
+          enemies: [{ id: 'ta', hp: 44, atk: 9 }, { id: 'chi', hp: 38, atk: 11 }],
+          rewardText: '初クリアで EXP +5',
+          expReward: 5,
+          badge: null
+        },
+        {
+          id: 11,
+          row: 'ta',
+          name: 'つきと てんとうむし',
+          enemies: [{ id: 'tsu', hp: 56, atk: 8 }, { id: 'te', hp: 42, atk: 11 }],
+          rewardText: '初クリアで EXP +6',
+          expReward: 6,
+          badge: null
+        },
+        {
+          id: 12,
+          row: 'ta',
+          name: 'た行の ボス『と』',
+          enemies: [{ id: 'chi', hp: 42, atk: 11 }, { id: 'to', hp: 78, atk: 14 }],
+          rewardText: '初クリアで「た行マスター」バッジ解放',
+          expReward: 0,
+          badge: 'た行マスター'
+        },
+        { id: 13, row: 'na', name: 'なまずの いけ', enemies: [{ id: 'na', hp: 48, atk: 10 }, { id: 'ni', hp: 40, atk: 11 }], rewardText: '初クリアで EXP +5', expReward: 5, badge: null },
+        { id: 14, row: 'na', name: 'な行の ボス『の』', enemies: [{ id: 'ne', hp: 42, atk: 12 }, { id: 'no', hp: 76, atk: 14 }], rewardText: '初クリアで「な行マスター」バッジ解放', expReward: 0, badge: 'な行マスター' },
+        { id: 15, row: 'ha', name: 'はちみつ はらっぱ', enemies: [{ id: 'ha', hp: 44, atk: 11 }, { id: 'hi', hp: 40, atk: 10 }], rewardText: '初クリアで EXP +5', expReward: 5, badge: null },
+        { id: 16, row: 'ha', name: 'は行の ボス『ほ』', enemies: [{ id: 'fu', hp: 56, atk: 11 }, { id: 'ho', hp: 82, atk: 15 }], rewardText: '初クリアで「は行マスター」バッジ解放', expReward: 0, badge: 'は行マスター' },
+        { id: 17, row: 'ma', name: 'まめと むしの もり', enemies: [{ id: 'ma', hp: 46, atk: 11 }, { id: 'mu', hp: 52, atk: 13 }], rewardText: '初クリアで EXP +6', expReward: 6, badge: null },
+        { id: 18, row: 'ma', name: 'ま行の ボス『も』', enemies: [{ id: 'mi', hp: 48, atk: 12 }, { id: 'mo', hp: 86, atk: 16 }], rewardText: '初クリアで「ま行マスター」バッジ解放', expReward: 0, badge: 'ま行マスター' },
+        { id: 19, row: 'ya', name: 'ゆきやまの みち', enemies: [{ id: 'ya', hp: 50, atk: 12 }, { id: 'yu', hp: 62, atk: 11 }], rewardText: '初クリアで EXP +6', expReward: 6, badge: null },
+        { id: 20, row: 'ya', name: 'や行の ボス『よ』', enemies: [{ id: 'yu', hp: 60, atk: 12 }, { id: 'yo', hp: 90, atk: 17 }], rewardText: '初クリアで「や行マスター」バッジ解放', expReward: 0, badge: 'や行マスター' },
+        { id: 21, row: 'ra', name: 'らいおんの そうげん', enemies: [{ id: 'ra', hp: 56, atk: 14 }, { id: 'ri', hp: 46, atk: 13 }], rewardText: '初クリアで EXP +7', expReward: 7, badge: null },
+        { id: 22, row: 'ra', name: 'ら行の ボス『ろ』', enemies: [{ id: 'ru', hp: 54, atk: 14 }, { id: 'ro', hp: 96, atk: 18 }], rewardText: '初クリアで「ら行マスター」バッジ解放', expReward: 0, badge: 'ら行マスター' },
+        { id: 23, row: 'wa', name: 'わにの かわべり', enemies: [{ id: 'wa', hp: 68, atk: 16 }, { id: 'wo', hp: 72, atk: 17 }], rewardText: '初クリアで EXP +8', expReward: 8, badge: null },
+        { id: 24, row: 'wa', name: 'さいしゅう ボス『ん』', enemies: [{ id: 'wo', hp: 76, atk: 18 }, { id: 'nn', hp: 120, atk: 20 }], rewardText: '初クリアで「46もじマスター」バッジ解放', expReward: 0, badge: '46もじマスター' }
+      ];
+
+      const VALID_STAGE_IDS = STAGES.map((s) => s.id);
+
+      // レア度3段階: ノーマル(70%: HP/ATK < 10), レア(20%: HP/ATK < 20), 超レア(10%: HP/ATK >= 20)
+      const RARITY_INFO = {
+        normal: { key: 'normal', rank: 1, label: 'ノーマル', short: 'N',   hpMin: 5,  hpMax: 9,  atkMin: 3,  atkMax: 9  },
+        rare:   { key: 'rare',   rank: 2, label: 'レア',     short: 'R',   hpMin: 11, hpMax: 19, atkMin: 10, atkMax: 19 },
+        super:  { key: 'super',  rank: 3, label: '超レア',   short: 'SSR', hpMin: 20, hpMax: 30, atkMin: 20, atkMax: 28 }
+      };
+
+      function randInt(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+      }
+
+      function rollRarity() {
+        const r = Math.random();
+        if (r < 0.7) return 'normal'; // 10回中7回
+        if (r < 0.9) return 'rare';   // 10回中2回
+        return 'super';               // 10回中1回
+      }
+
+      function rollStatsForRarity(rarityKey) {
+        const info = RARITY_INFO[rarityKey] || RARITY_INFO.normal;
+        return {
+          rarity: info.key,
+          statHp: randInt(info.hpMin, info.hpMax),
+          statAtk: randInt(info.atkMin, info.atkMax)
+        };
+      }
+
+      function renderRarityBadgeHTML(rarityKey) {
+        const info = RARITY_INFO[rarityKey] || RARITY_INFO.normal;
+        return `<span class="rarity-badge ${info.key}">${info.short} ${info.label}</span>`;
+      }
+
+      const RPS_KEYS = ['g', 'c', 'p'];
+      const RPS_INFO = {
+        g: { icon: '✊', label: 'グー' },
+        c: { icon: '✌️', label: 'チョキ' },
+        p: { icon: '🖐️', label: 'パー' }
+      };
+
+      function randomHands() {
+        return [
+          RPS_KEYS[Math.floor(Math.random() * 3)],
+          RPS_KEYS[Math.floor(Math.random() * 3)],
+          RPS_KEYS[Math.floor(Math.random() * 3)]
+        ];
+      }
+
+      function normalizeHands(arr) {
+        if (!Array.isArray(arr) || arr.length !== 3) return randomHands();
+        return arr.map((k) => (RPS_INFO[k] ? k : RPS_KEYS[Math.floor(Math.random() * 3)]));
+      }
+
+      function renderHandsMiniHTML(hands) {
+        return `<div class="hands-mini">${normalizeHands(hands).map((k) =>
+          `<span class="hand-chip ${k}" title="${RPS_INFO[k].label}">${RPS_INFO[k].icon}</span>`
+        ).join('')}</div>`;
+      }
+
+      // returns 'win' | 'draw' | 'lose' for player vs enemy
+      function judgeRps(player, enemy) {
+        if (player === enemy) return 'draw';
+        if (
+          (player === 'g' && enemy === 'c') ||
+          (player === 'c' && enemy === 'p') ||
+          (player === 'p' && enemy === 'g')
+        ) {
+          return 'win';
+        }
+        return 'lose';
+      }
+
+      function createDefaultSave() {
+        const owned = {};
+        MONSTER_ORDER.forEach((id) => {
+          owned[id] = { caught: false, count: 0, lv: 1, hands: randomHands(), rarity: 'normal', statHp: 7, statAtk: 5 };
+        });
+        return {
+          owned,
+          box: [],
+          party: [],
+          clearedStages: [],
+          badges: [],
+          muted: false
+        };
+      }
+
+      function calcLv(count) {
+        if (!count || count < 1) return 1;
+        return 1 + Math.floor((count - 1) / 2);
+      }
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return createDefaultSave();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultSave();
+          if (parsed && typeof parsed === 'object') {
+            MONSTER_ORDER.forEach((id) => {
+              const entry = parsed.owned && parsed.owned[id];
+              if (entry) {
+                const count = Math.max(0, Number(entry.count) || 0);
+                const caught = Boolean(entry.caught || count > 0);
+                const lv = calcLv(count);
+                const hands = normalizeHands(entry.hands);
+                const rarity = RARITY_INFO[entry.rarity] ? entry.rarity : 'normal';
+                const rInfo = RARITY_INFO[rarity];
+                const statHp = Number.isFinite(Number(entry.statHp)) && Number(entry.statHp) > 0
+                  ? Number(entry.statHp)
+                  : randInt(rInfo.hpMin, rInfo.hpMax);
+                const statAtk = Number.isFinite(Number(entry.statAtk)) && Number(entry.statAtk) > 0
+                  ? Number(entry.statAtk)
+                  : randInt(rInfo.atkMin, rInfo.atkMax);
+                def.owned[id] = { caught, count, lv, hands, rarity, statHp, statAtk };
+              }
+            });
+            if (Array.isArray(parsed.party)) {
+              def.party = parsed.party.filter((id) => MONSTERS[id] && def.owned[id].caught).slice(0, 3);
+            }
+            if (Array.isArray(parsed.clearedStages)) {
+              def.clearedStages = parsed.clearedStages
+                .map(Number)
+                .filter((n) => VALID_STAGE_IDS.includes(n));
+            }
+            if (Array.isArray(parsed.badges)) {
+              def.badges = parsed.badges.filter((b) => typeof b === 'string');
+            }
+            if (Array.isArray(parsed.box)) {
+              def.box = parsed.box
+                .filter((b) => b && MONSTERS[b.id])
+                .slice(0, MAX_BOX_SIZE)
+                .map((b, idx) => {
+                  const r = RARITY_INFO[b.rarity] ? b.rarity : 'normal';
+                  const info = RARITY_INFO[r];
+                  return {
+                    uid: b.uid || ('b_' + idx + '_' + b.id),
+                    id: b.id,
+                    rarity: r,
+                    statHp: Number(b.statHp) > 0 ? Number(b.statHp) : randInt(info.hpMin, info.hpMax),
+                    statAtk: Number(b.statAtk) > 0 ? Number(b.statAtk) : randInt(info.atkMin, info.atkMax),
+                    hands: normalizeHands(b.hands),
+                    caughtAt: b.caughtAt || ''
+                  };
+                });
+            }
+            def.muted = Boolean(parsed.muted);
+          }
+          return def;
+        } catch (err) {
+          return createDefaultSave();
+        }
+      }
+
+      let cloudCfg = loadCloudCfg();
+      let cloudSyncTimer = null;
+
+      function loadCloudCfg() {
+        try {
+          const raw = localStorage.getItem(CLOUD_CFG_KEY);
+          const p = raw ? JSON.parse(raw) : {};
+          return {
+            apiUrl: (p && p.apiUrl) ? String(p.apiUrl).trim() : DEFAULT_CLOUD_API_URL,
+            nickname: (p && p.nickname) ? String(p.nickname).trim() : '',
+            passcode: (p && p.passcode) ? String(p.passcode).trim() : ''
+          };
+        } catch (e) {
+          return { apiUrl: DEFAULT_CLOUD_API_URL, nickname: '', passcode: '' };
+        }
+      }
+
+      function persistCloudCfg() {
+        try {
+          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+        } catch (e) {}
+      }
+
+      function isCloudReady() {
+        return Boolean(cloudCfg.apiUrl && cloudCfg.nickname && cloudCfg.passcode);
+      }
+
+      function updateCloudBtnUI() {
+        const btn = document.getElementById('btn-open-cloud');
+        if (!btn) return;
+        if (isCloudReady()) {
+          btn.classList.add('connected');
+          btn.textContent = `👤 ${cloudCfg.nickname}（同期中）`;
+        } else {
+          btn.classList.remove('connected');
+          btn.textContent = '☁️ かぞくデータ';
+        }
+      }
+
+      function buildCloudPayloadSave() {
+        return {
+          owned: saveData.owned,
+          party: saveData.party,
+          clearedStages: saveData.clearedStages,
+          badges: saveData.badges
+        };
+      }
+
+      function applyCloudSave(remote) {
+        const def = createDefaultSave();
+        def.muted = saveData.muted;
+        def.box = Array.isArray(saveData.box) ? saveData.box.slice(0, MAX_BOX_SIZE) : [];
+        if (remote && typeof remote === 'object') {
+          MONSTER_ORDER.forEach((id) => {
+            const entry = remote.owned && remote.owned[id];
+            if (entry && (entry.caught || Number(entry.count) > 0)) {
+              const count = Math.max(1, Number(entry.count) || 1);
+              const rarity = RARITY_INFO[entry.rarity] ? entry.rarity : 'normal';
+              const rInfo = RARITY_INFO[rarity];
+              def.owned[id] = {
+                caught: true,
+                count,
+                lv: calcLv(count),
+                hands: normalizeHands(entry.hands),
+                rarity,
+                statHp: Number(entry.statHp) > 0 ? Number(entry.statHp) : randInt(rInfo.hpMin, rInfo.hpMax),
+                statAtk: Number(entry.statAtk) > 0 ? Number(entry.statAtk) : randInt(rInfo.atkMin, rInfo.atkMax)
+              };
+            }
+          });
+          if (Array.isArray(remote.party)) {
+            def.party = remote.party.filter((id) => MONSTERS[id] && def.owned[id].caught).slice(0, 3);
+          }
+          if (Array.isArray(remote.clearedStages)) {
+            def.clearedStages = remote.clearedStages.map(Number).filter((n) => VALID_STAGE_IDS.includes(n));
+          }
+          if (Array.isArray(remote.badges)) {
+            def.badges = remote.badges.filter((b) => typeof b === 'string');
+          }
+        }
+        saveData = def;
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+        renderHome();
+        if (currentScreen === 'dex') renderDex();
+        if (currentScreen === 'battle') renderBattleSelect();
+      }
+
+      async function cloudSaveNow(showNotice) {
+        if (!isCloudReady()) return false;
+        try {
+          const res = await fetch(cloudCfg.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'save',
+              nickname: cloudCfg.nickname,
+              passcode: cloudCfg.passcode,
+              saveData: buildCloudPayloadSave()
+            })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            if (showNotice) showToast(`☁️ ${cloudCfg.nickname} の データを ほぞんしました！`);
+            return true;
+          }
+          if (showNotice) showToast((data && data.error) || 'クラウドほぞんに しっぱいしました');
+          return false;
+        } catch (err) {
+          if (showNotice) showToast('つうしんできませんでした（ローカルほぞんは できています）');
+          return false;
+        }
+      }
+
+      async function cloudLoadNow(apiUrl, nickname, passcode) {
+        const url = `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}action=load&nickname=${encodeURIComponent(nickname)}&passcode=${encodeURIComponent(passcode)}`;
+        const res = await fetch(url);
+        return await res.json();
+      }
+
+      function scheduleCloudSave() {
+        if (!isCloudReady()) return;
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => { cloudSaveNow(false); }, 800);
+      }
+
+      function persistSave() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+        } catch (err) {
+          // Ignore storage errors inside restricted environments
+        }
+        scheduleCloudSave();
+      }
+
+      function openCloudModal() {
+        const statusText = isCloudReady()
+          ? `いま「${cloudCfg.nickname}」で スプレッドシートと じどう同期中！`
+          : 'GASのウェブアプリURL・ニックネーム・あいことばを入れると、かぞくの スプレッドシートに じどうで ほぞん・よみこみ できます。';
+
+        modalTitle.textContent = '☁️ かぞくデータ（クラウド）';
+        modalVisual.innerHTML = '';
+        modalVisual.style.display = 'none';
+        modalBody.textContent = '';
+
+        const formWrap = document.createElement('div');
+        formWrap.innerHTML = `
+          <div class="cloud-status-note">${statusText}</div>
+          <div class="cloud-form">
+            <label>GAS ウェブアプリURL
+              <input id="inp-cloud-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${cloudCfg.apiUrl.replace(/"/g, '&quot;')}" />
+            </label>
+            <label>ニックネーム（かぞくの なまえ）
+              <input id="inp-cloud-nick" type="text" placeholder="れい：たろう" value="${cloudCfg.nickname.replace(/"/g, '&quot;')}" />
+            </label>
+            <label>あいことば（4けた すうじなど）
+              <input id="inp-cloud-pass" type="text" placeholder="れい：1234" value="${cloudCfg.passcode.replace(/"/g, '&quot;')}" />
+            </label>
+          </div>
+        `;
+        modalBody.appendChild(formWrap);
+
+        modalActions.innerHTML = '';
+        modalActions.classList.remove('row');
+
+        const btnLogin = document.createElement('button');
+        btnLogin.type = 'button';
+        btnLogin.className = 'btn btn-blue';
+        btnLogin.textContent = 'ログイン / よみこむ';
+        btnLogin.addEventListener('click', async () => {
+          const apiUrl = document.getElementById('inp-cloud-url').value.trim();
+          const nickname = document.getElementById('inp-cloud-nick').value.trim();
+          const passcode = document.getElementById('inp-cloud-pass').value.trim();
+          if (!apiUrl || !nickname || !passcode) {
+            showToast('URL・ニックネーム・あいことばを いれてね');
+            return;
+          }
+          btnLogin.disabled = true;
+          btnLogin.textContent = 'つうしんちゅう…';
+          try {
+            const data = await cloudLoadNow(apiUrl, nickname, passcode);
+            if (!data || !data.ok) {
+              showToast((data && data.error) || 'ログインできませんでした');
+              btnLogin.disabled = false;
+              btnLogin.textContent = 'ログイン / よみこむ';
+              return;
+            }
+            cloudCfg = { apiUrl, nickname, passcode };
+            persistCloudCfg();
+            updateCloudBtnUI();
+            if (data.isNew) {
+              await cloudSaveNow(false);
+              showToast(`🎉 「${nickname}」で あたらしく とうろくしたよ！`);
+            } else {
+              applyCloudSave(data.saveData);
+              showToast(`✅ 「${nickname}」の データを よみこんだよ！`);
+            }
+            closeModal();
+          } catch (err) {
+            showToast('つうしんできませんでした。URLを かくにんしてね');
+            btnLogin.disabled = false;
+            btnLogin.textContent = 'ログイン / よみこむ';
+          }
+        });
+        modalActions.appendChild(btnLogin);
+
+        if (isCloudReady()) {
+          const btnSaveNow = document.createElement('button');
+          btnSaveNow.type = 'button';
+          btnSaveNow.className = 'btn btn-green';
+          btnSaveNow.textContent = 'いまの データを ほぞんする';
+          btnSaveNow.addEventListener('click', async () => {
+            btnSaveNow.disabled = true;
+            await cloudSaveNow(true);
+            btnSaveNow.disabled = false;
+          });
+          modalActions.appendChild(btnSaveNow);
+
+          const btnLogout = document.createElement('button');
+          btnLogout.type = 'button';
+          btnLogout.className = 'btn btn-light';
+          btnLogout.textContent = 'ログアウト';
+          btnLogout.addEventListener('click', () => {
+            cloudCfg.nickname = '';
+            cloudCfg.passcode = '';
+            persistCloudCfg();
+            updateCloudBtnUI();
+            closeModal();
+            showToast('ログアウトしました');
+          });
+          modalActions.appendChild(btnLogout);
+        }
+
+        const btnClose = document.createElement('button');
+        btnClose.type = 'button';
+        btnClose.className = 'btn btn-light';
+        btnClose.textContent = 'とじる';
+        btnClose.addEventListener('click', closeModal);
+        modalActions.appendChild(btnClose);
+
+        modalBackdrop.classList.add('open');
+      }
+
+      function getEffectiveStats(id) {
+        const entry = saveData.owned[id];
+        const lv = entry.lv || 1;
+        const baseHp = entry.statHp || 7;
+        const baseAtk = entry.statAtk || 5;
+        return {
+          lv,
+          rarity: entry.rarity || 'normal',
+          hp: baseHp + (lv - 1) * 3,
+          atk: baseAtk + (lv - 1) * 2
+        };
+      }
+
+      let saveData = loadSave();
+
+      // Web Audio Synth
+      let audioCtx = null;
+      function ensureAudio() {
+        if (saveData.muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, volume, delay, slideTo) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume || 0.14, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const SFX = {
+        tap() { playTone(520, 0.09, 'triangle', 0.14, 0, 320); },
+        shutter() {
+          playTone(900, 0.04, 'square', 0.1, 0, 240);
+          playTone(620, 0.06, 'triangle', 0.12, 0.05, 180);
+        },
+        crit() {
+          playTone(740, 0.11, 'square', 0.1, 0, 980);
+          playTone(1040, 0.14, 'triangle', 0.12, 0.05, 620);
+        },
+        scan() {
+          playTone(440, 0.08, 'sine', 0.1, 0, 660);
+          playTone(660, 0.08, 'sine', 0.1, 0.09, 880);
+        },
+        catch() {
+          playTone(523.25, 0.12, 'triangle', 0.15, 0);
+          playTone(659.25, 0.12, 'triangle', 0.15, 0.1);
+          playTone(783.99, 0.16, 'triangle', 0.15, 0.2);
+          playTone(1046.5, 0.34, 'sine', 0.16, 0.32);
+        },
+        win() {
+          playTone(523.25, 0.14, 'triangle', 0.15, 0);
+          playTone(659.25, 0.14, 'triangle', 0.15, 0.12);
+          playTone(783.99, 0.14, 'triangle', 0.15, 0.24);
+          playTone(1046.5, 0.42, 'triangle', 0.17, 0.36);
+        },
+        lose() {
+          playTone(392, 0.2, 'sawtooth', 0.07, 0, 330);
+          playTone(311, 0.35, 'sawtooth', 0.07, 0.18, 220);
+        },
+        nice() {
+          playTone(880, 0.1, 'sine', 0.16, 0, 1175);
+          playTone(1318, 0.16, 'triangle', 0.14, 0.07);
+        }
+      };
+
+      // BGM Synth Engine (Web Audio API, no external audio files)
+      const BGM = (function () {
+        let currentMode = null; // 'wild' | 'battle' | null
+        let loopTimer = null;
+        let step = 0;
+
+        // ほのぼの系（Cメジャー ペンタトニック・やさしいオルゴール風）
+        const WILD_MELODY = [
+          523.25, 0, 587.33, 659.25, 783.99, 0, 659.25, 523.25,
+          659.25, 0, 587.33, 0, 440.00, 0, 392.00, 0,
+          440.00, 0, 523.25, 587.33, 659.25, 0, 587.33, 523.25,
+          392.00, 0, 440.00, 0, 523.25, 0, 0, 0
+        ];
+        const WILD_BASS = [
+          261.63, 0, 0, 0, 196.00, 0, 0, 0,
+          220.00, 0, 0, 0, 196.00, 0, 0, 0
+        ];
+
+        // バトル系（Aマイナー・スピード感あるRPGピコピコ風）
+        const BATTLE_MELODY = [
+          440.00, 440.00, 523.25, 440.00, 659.25, 587.33, 523.25, 493.88,
+          440.00, 0, 523.25, 587.33, 659.25, 0, 783.99, 0,
+          880.00, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 0,
+          587.33, 523.25, 493.88, 440.00, 493.88, 0, 440.00, 0
+        ];
+        const BATTLE_BASS = [
+          110.00, 110.00, 164.81, 110.00, 130.81, 130.81, 196.00, 130.81,
+          146.83, 146.83, 220.00, 146.83, 164.81, 164.81, 196.00, 164.81
+        ];
+
+        // ステージ選択用（ゆっくり・ワクワク作戦会議風）
+        const SELECT_MELODY = [
+          392.00, 0, 0, 440.00, 493.88, 0, 523.25, 0,
+          493.88, 0, 440.00, 0, 392.00, 0, 0, 0,
+          329.63, 0, 392.00, 0, 440.00, 0, 523.25, 0,
+          493.88, 0, 0, 440.00, 392.00, 0, 0, 0
+        ];
+        const SELECT_BASS = [
+          196.00, 0, 0, 0, 146.83, 0, 0, 0,
+          164.81, 0, 0, 0, 196.00, 0, 0, 0
+        ];
+
+        // 勝利画面BGM（明るくハッピーな凱旋ループ）
+        const VICTORY_MELODY = [
+          523.25, 659.25, 783.99, 1046.5, 0, 783.99, 1046.5, 0,
+          880.00, 987.77, 1046.5, 0, 783.99, 0, 659.25, 0,
+          523.25, 587.33, 659.25, 783.99, 659.25, 0, 783.99, 0,
+          1046.5, 0, 0, 0, 0, 0, 0, 0
+        ];
+        const VICTORY_BASS = [
+          261.63, 0, 329.63, 0, 261.63, 0, 392.00, 0,
+          220.00, 0, 261.63, 0, 196.00, 0, 261.63, 0
+        ];
+
+        // 敗北画面BGM（少し切なくゆっくりな励ましループ）
+        const DEFEAT_MELODY = [
+          392.00, 0, 349.23, 0, 329.63, 0, 0, 0,
+          293.66, 0, 261.63, 0, 293.66, 0, 0, 0,
+          329.63, 0, 293.66, 0, 261.63, 0, 246.94, 0,
+          220.00, 0, 0, 0, 0, 0, 0, 0
+        ];
+        const DEFEAT_BASS = [
+          110.00, 0, 0, 0, 110.00, 0, 0, 0,
+          146.83, 0, 0, 0, 130.81, 0, 0, 0
+        ];
+
+        // トップ画面（ホーム）用BGM：明るくワクワクする冒険の始まり風
+        const HOME_MELODY = [
+          523.25, 0, 659.25, 0, 783.99, 659.25, 587.33, 0,
+          523.25, 0, 440.00, 0, 523.25, 0, 0, 0,
+          587.33, 0, 659.25, 0, 783.99, 880.00, 783.99, 0,
+          659.25, 0, 587.33, 0, 523.25, 0, 0, 0
+        ];
+        const HOME_BASS = [
+          261.63, 0, 0, 0, 196.00, 0, 0, 0,
+          220.00, 0, 0, 0, 261.63, 0, 0, 0
+        ];
+
+        function intervalFor(mode) {
+          if (mode === 'battle') return 195;
+          if (mode === 'victory') return 210;
+          if (mode === 'defeat') return 380;
+          if (mode === 'stage_select') return 360; // ゆっくり
+          if (mode === 'home') return 250;
+          return 270; // wild
+        }
+
+        function tick() {
+          if (!currentMode || saveData.muted) return;
+          const ctx = ensureAudio();
+          if (!ctx) return;
+
+          if (currentMode === 'home') {
+            const m = HOME_MELODY[step % HOME_MELODY.length];
+            const b = HOME_BASS[step % HOME_BASS.length];
+            if (m > 0) playTone(m, 0.22, 'triangle', 0.042, 0);
+            if (b > 0) playTone(b, 0.36, 'sine', 0.032, 0);
+          } else if (currentMode === 'wild') {
+            const m = WILD_MELODY[step % WILD_MELODY.length];
+            const b = WILD_BASS[step % WILD_BASS.length];
+            if (m > 0) playTone(m, 0.24, 'sine', 0.045, 0);
+            if (b > 0) playTone(b, 0.42, 'triangle', 0.032, 0);
+          } else if (currentMode === 'stage_select') {
+            const m = SELECT_MELODY[step % SELECT_MELODY.length];
+            const b = SELECT_BASS[step % SELECT_BASS.length];
+            if (m > 0) playTone(m, 0.34, 'triangle', 0.042, 0);
+            if (b > 0) playTone(b, 0.52, 'sine', 0.035, 0);
+          } else if (currentMode === 'battle') {
+            const m = BATTLE_MELODY[step % BATTLE_MELODY.length];
+            const b = BATTLE_BASS[step % BATTLE_BASS.length];
+            if (m > 0) playTone(m, 0.14, 'square', 0.032, 0);
+            if (b > 0) playTone(b, 0.15, 'triangle', 0.05, 0);
+          } else if (currentMode === 'victory') {
+            const m = VICTORY_MELODY[step % VICTORY_MELODY.length];
+            const b = VICTORY_BASS[step % VICTORY_BASS.length];
+            if (m > 0) playTone(m, 0.2, 'triangle', 0.055, 0);
+            if (b > 0) playTone(b, 0.28, 'sine', 0.04, 0);
+          } else if (currentMode === 'defeat') {
+            const m = DEFEAT_MELODY[step % DEFEAT_MELODY.length];
+            const b = DEFEAT_BASS[step % DEFEAT_BASS.length];
+            if (m > 0) playTone(m, 0.42, 'sine', 0.048, 0);
+            if (b > 0) playTone(b, 0.56, 'triangle', 0.032, 0);
+          }
+          step += 1;
+        }
+
+        function start(mode) {
+          if (currentMode === mode && loopTimer) return;
+          stop();
+          currentMode = mode;
+          step = 0;
+          if (!mode || saveData.muted) return;
+          const interval = intervalFor(mode);
+          tick();
+          loopTimer = setInterval(tick, interval);
+        }
+
+        function stop() {
+          if (loopTimer) {
+            clearInterval(loopTimer);
+            loopTimer = null;
+          }
+          currentMode = null;
+        }
+
+        function syncMute() {
+          if (saveData.muted) {
+            if (loopTimer) {
+              clearInterval(loopTimer);
+              loopTimer = null;
+            }
+          } else if (currentMode && !loopTimer) {
+            const interval = intervalFor(currentMode);
+            loopTimer = setInterval(tick, interval);
+          }
+        }
+
+        return { start, stop, syncMute };
+      })();
+
+      // Voice helper (Web Speech API, respects mute & fails safely)
+      function speakVoice(text) {
+        if (saveData.muted) return;
+        try {
+          if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ja-JP';
+          u.rate = 1.15;
+          u.pitch = 1.2;
+          u.volume = 0.9;
+          window.speechSynthesis.speak(u);
+        } catch (err) {
+          // Ignore unsupported speech synthesis environments
+        }
+      }
+
+      // Inline SVG Monster Art Generator
+      function createMonsterSVG(id, size, unknown) {
+        if (unknown || !MONSTERS[id]) {
+          return `
+            <svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="64" r="42" fill="#cbd5e1" stroke="#94a3b8" stroke-width="5" />
+              <ellipse cx="44" cy="30" rx="10" ry="14" fill="#cbd5e1" stroke="#94a3b8" stroke-width="4" />
+              <ellipse cx="76" cy="30" rx="10" ry="14" fill="#cbd5e1" stroke="#94a3b8" stroke-width="4" />
+              <text x="60" y="79" text-anchor="middle" font-size="48" font-weight="900" fill="#64748b">？</text>
+            </svg>
+          `;
+        }
+        const m = MONSTERS[id];
+        let accessory = '';
+        let bodyShape = '';
+
+        if (id === 'a') {
+          accessory = `
+            <polygon points="32,34 42,10 52,32" fill="#fde047" stroke="${m.dark}" stroke-width="3.5" stroke-linejoin="round" />
+            <polygon points="68,32 78,10 88,34" fill="#fde047" stroke="${m.dark}" stroke-width="3.5" stroke-linejoin="round" />
+          `;
+          bodyShape = `<circle cx="60" cy="64" r="40" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'i') {
+          accessory = `<rect x="40" y="20" width="40" height="14" rx="6" fill="#60a5fa" stroke="${m.dark}" stroke-width="3.5" />`;
+          bodyShape = `<rect x="20" y="28" width="80" height="74" rx="22" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'u') {
+          accessory = `
+            <ellipse cx="38" cy="24" rx="9" ry="17" transform="rotate(-18 38 24)" fill="${m.color}" stroke="${m.dark}" stroke-width="4" />
+            <ellipse cx="82" cy="24" rx="9" ry="17" transform="rotate(18 82 24)" fill="${m.color}" stroke="${m.dark}" stroke-width="4" />
+          `;
+          bodyShape = `<ellipse cx="60" cy="65" rx="42" ry="37" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'e') {
+          accessory = `
+            <path d="M18,46 C22,12 98,12 102,46 Z" fill="#c084fc" stroke="${m.dark}" stroke-width="4" stroke-linejoin="round" />
+            <circle cx="42" cy="30" r="5" fill="#fff" opacity="0.85" />
+            <circle cx="72" cy="27" r="6" fill="#fff" opacity="0.85" />
+          `;
+          bodyShape = `<rect x="27" y="42" width="66" height="58" rx="28" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'o') {
+          accessory = `
+            <polygon points="32,32 38,10 50,24 60,6 70,24 82,10 88,32" fill="#fde047" stroke="${m.dark}" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="60" cy="14" r="4" fill="#ef4444" />
+          `;
+          bodyShape = `<circle cx="60" cy="66" r="40" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'ka') {
+          // カブトん: カブトムシの角
+          accessory = `
+            <path d="M60,30 L60,8 M60,14 L46,6 M60,14 L74,6" stroke="${m.dark}" stroke-width="6" stroke-linecap="round" fill="none" />
+            <path d="M60,30 L60,8 M60,14 L46,6 M60,14 L74,6" stroke="#fdba74" stroke-width="2.5" stroke-linecap="round" fill="none" />
+          `;
+          bodyShape = `<ellipse cx="60" cy="66" rx="40" ry="36" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'ki') {
+          // キッツン: キツネ耳＆葉っぱ
+          accessory = `
+            <polygon points="24,42 32,12 52,32" fill="${m.color}" stroke="${m.dark}" stroke-width="4" stroke-linejoin="round" />
+            <polygon points="96,42 88,12 68,32" fill="${m.color}" stroke="${m.dark}" stroke-width="4" stroke-linejoin="round" />
+            <ellipse cx="60" cy="24" rx="10" ry="5" transform="rotate(-15 60 24)" fill="#22c55e" stroke="${m.dark}" stroke-width="2.5" />
+          `;
+          bodyShape = `<circle cx="60" cy="65" r="39" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'ku') {
+          // クモリン: ふわふわ雲ボディ
+          bodyShape = `
+            <path d="M26,76 C14,72 16,50 32,48 C36,28 66,24 76,40 C96,36 106,56 96,72 C102,90 84,102 68,98 C58,105 40,103 34,94 C20,96 14,84 26,76 Z"
+                  fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" stroke-linejoin="round" />
+          `;
+        } else if (id === 'ke') {
+          // ケロケロん: カエル風の丸い目玉
+          accessory = `
+            <circle cx="40" cy="30" r="14" fill="${m.color}" stroke="${m.dark}" stroke-width="4" />
+            <circle cx="80" cy="30" r="14" fill="${m.color}" stroke="${m.dark}" stroke-width="4" />
+          `;
+          bodyShape = `<rect x="20" y="34" width="80" height="66" rx="30" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'ko') {
+          // コメッチ: キラキラ星＆リボン
+          accessory = `
+            <polygon points="36,26 48,14 60,26 48,38" fill="#fde047" stroke="${m.dark}" stroke-width="3" />
+            <polygon points="84,26 72,14 60,26 72,38" fill="#fde047" stroke="${m.dark}" stroke-width="3" />
+            <circle cx="60" cy="26" r="7" fill="#fb7185" stroke="${m.dark}" stroke-width="3" />
+          `;
+          bodyShape = `<circle cx="60" cy="66" r="39" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'sa') {
+          // サムライん: 兜のクワガタ飾り
+          accessory = `
+            <path d="M26,34 L42,10 L58,30 M94,34 L78,10 L62,30" stroke="#fde047" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <path d="M26,34 L42,10 L58,30 M94,34 L78,10 L62,30" stroke="${m.dark}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <circle cx="60" cy="28" r="6" fill="#fde047" stroke="${m.dark}" stroke-width="3" />
+          `;
+          bodyShape = `<rect x="20" y="30" width="80" height="72" rx="24" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'shi') {
+          // シロクマン: 丸いシロクマ耳
+          accessory = `
+            <circle cx="30" cy="34" r="13" fill="${m.color}" stroke="${m.dark}" stroke-width="4" />
+            <circle cx="90" cy="34" r="13" fill="${m.color}" stroke="${m.dark}" stroke-width="4" />
+            <circle cx="30" cy="34" r="6" fill="#e0f2fe" />
+            <circle cx="90" cy="34" r="6" fill="#e0f2fe" />
+          `;
+          bodyShape = `<circle cx="60" cy="66" r="40" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'su') {
+          // スイカン: スイカの縞模様＆ヘタ
+          accessory = `
+            <path d="M60,26 Q66,12 74,16" fill="none" stroke="${m.dark}" stroke-width="4" stroke-linecap="round" />
+            <ellipse cx="52" cy="22" rx="9" ry="4" transform="rotate(-25 52 22)" fill="#4ade80" stroke="${m.dark}" stroke-width="2.5" />
+          `;
+          bodyShape = `
+            <circle cx="60" cy="65" r="40" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />
+            <path d="M36,36 Q46,65 36,94 M84,36 Q74,65 84,94" fill="none" stroke="#14532d" stroke-width="4" opacity="0.5" />
+          `;
+        } else if (id === 'se') {
+          // セミマル: かわいい羽根
+          accessory = `
+            <ellipse cx="22" cy="66" rx="14" ry="22" transform="rotate(20 22 66)" fill="#fef9c3" stroke="${m.dark}" stroke-width="3.5" />
+            <ellipse cx="98" cy="66" rx="14" ry="22" transform="rotate(-20 98 66)" fill="#fef9c3" stroke="${m.dark}" stroke-width="3.5" />
+          `;
+          bodyShape = `<ellipse cx="60" cy="64" rx="37" ry="40" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'so') {
+          // ソラキング: 太陽＆星クラウン
+          accessory = `
+            <polygon points="30,34 38,10 50,24 60,4 70,24 82,10 90,34" fill="#fde047" stroke="${m.dark}" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="60" cy="14" r="5" fill="#38bdf8" stroke="#fff" stroke-width="1.5" />
+          `;
+          bodyShape = `<circle cx="60" cy="66" r="40" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'ta') {
+          // タヌキチ: タヌキ耳＆頭の葉っぱ
+          accessory = `
+            <circle cx="30" cy="34" r="12" fill="${m.color}" stroke="${m.dark}" stroke-width="4" />
+            <circle cx="90" cy="34" r="12" fill="${m.color}" stroke="${m.dark}" stroke-width="4" />
+            <ellipse cx="60" cy="22" rx="12" ry="6" transform="rotate(-12 60 22)" fill="#22c55e" stroke="${m.dark}" stroke-width="2.5" />
+          `;
+          bodyShape = `<circle cx="60" cy="66" r="40" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'chi') {
+          // チータん: 丸い耳＋ヒョウ柄斑点
+          accessory = `
+            <circle cx="32" cy="32" r="10" fill="${m.color}" stroke="${m.dark}" stroke-width="4" />
+            <circle cx="88" cy="32" r="10" fill="${m.color}" stroke="${m.dark}" stroke-width="4" />
+          `;
+          bodyShape = `
+            <circle cx="60" cy="66" r="39" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />
+            <circle cx="36" cy="48" r="4.5" fill="${m.dark}" opacity="0.5" />
+            <circle cx="84" cy="48" r="4.5" fill="${m.dark}" opacity="0.5" />
+          `;
+        } else if (id === 'tsu') {
+          // ツキマル: 三日月飾り
+          accessory = `
+            <path d="M58,6 A18,18 0 1,0 78,28 A13,13 0 1,1 58,6 Z" fill="#fde047" stroke="${m.dark}" stroke-width="2.5" />
+          `;
+          bodyShape = `<circle cx="60" cy="66" r="40" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'te') {
+          // テンテン: てんとう虫の羽根＋ドット
+          accessory = `
+            <ellipse cx="22" cy="66" rx="12" ry="20" fill="#f43f5e" stroke="${m.dark}" stroke-width="3.5" />
+            <ellipse cx="98" cy="66" rx="12" ry="20" fill="#f43f5e" stroke="${m.dark}" stroke-width="3.5" />
+            <circle cx="22" cy="62" r="3.5" fill="#1e293b" />
+            <circle cx="98" cy="62" r="3.5" fill="#1e293b" />
+          `;
+          bodyShape = `<circle cx="60" cy="65" r="39" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (id === 'to') {
+          accessory = `
+            <polygon points="32,32 40,12 52,26 60,8 68,26 80,12 88,32" fill="#fde047" stroke="${m.dark}" stroke-width="3.5" stroke-linejoin="round" />
+          `;
+          bodyShape = `
+            <circle cx="60" cy="66" r="40" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />
+            <path d="M54,28 L66,28 L60,40 Z" fill="#451a03" opacity="0.7" />
+          `;
+        } else if (m.role === 'エース' || m.role === 'レジェンド') {
+          accessory = `
+            <polygon points="28,34 38,8 50,24 60,4 70,24 82,8 92,34" fill="#fde047" stroke="${m.dark}" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="60" cy="14" r="5" fill="${id === 'nn' ? '#38bdf8' : '#f43f5e'}" stroke="#fff" stroke-width="1.5" />
+          `;
+          bodyShape = `<circle cx="60" cy="66" r="40" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (m.role === 'タンク') {
+          accessory = `<rect x="34" y="18" width="52" height="14" rx="7" fill="rgba(255,255,255,0.55)" stroke="${m.dark}" stroke-width="3.5" />`;
+          bodyShape = `<rect x="20" y="30" width="80" height="72" rx="24" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (m.role === 'スピード') {
+          accessory = `
+            <ellipse cx="22" cy="56" rx="13" ry="8" transform="rotate(-25 22 56)" fill="#fef9c3" stroke="${m.dark}" stroke-width="3.2" />
+            <ellipse cx="98" cy="56" rx="13" ry="8" transform="rotate(25 98 56)" fill="#fef9c3" stroke="${m.dark}" stroke-width="3.2" />
+          `;
+          bodyShape = `<ellipse cx="60" cy="65" rx="39" ry="37" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (m.role === 'パワー') {
+          accessory = `
+            <polygon points="30,36 38,10 52,30" fill="#fde047" stroke="${m.dark}" stroke-width="3.5" stroke-linejoin="round" />
+            <polygon points="90,36 82,10 68,30" fill="#fde047" stroke="${m.dark}" stroke-width="3.5" stroke-linejoin="round" />
+          `;
+          bodyShape = `<rect x="22" y="32" width="76" height="70" rx="20" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else if (m.role === 'トリッキー') {
+          accessory = `
+            <circle cx="38" cy="24" r="10" fill="${m.color}" stroke="${m.dark}" stroke-width="3.5" />
+            <circle cx="82" cy="24" r="10" fill="${m.color}" stroke="${m.dark}" stroke-width="3.5" />
+          `;
+          bodyShape = `<ellipse cx="60" cy="66" rx="40" ry="36" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        } else {
+          accessory = `<ellipse cx="60" cy="20" rx="12" ry="6" transform="rotate(-12 60 20)" fill="#4ade80" stroke="${m.dark}" stroke-width="2.5" />`;
+          bodyShape = `<circle cx="60" cy="66" r="40" fill="${m.color}" stroke="${m.dark}" stroke-width="4.5" />`;
+        }
+
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">
+            ${accessory}
+            ${bodyShape}
+            <ellipse cx="60" cy="70" rx="31" ry="26" fill="rgba(255,255,255,0.22)" />
+            <circle cx="43" cy="54" r="6.2" fill="#ffffff" />
+            <circle cx="44" cy="54" r="3.4" fill="#1e293b" />
+            <circle cx="77" cy="54" r="6.2" fill="#ffffff" />
+            <circle cx="76" cy="54" r="3.4" fill="#1e293b" />
+            <circle cx="34" cy="65" r="4.5" fill="#fda4af" opacity="0.8" />
+            <circle cx="86" cy="65" r="4.5" fill="#fda4af" opacity="0.8" />
+            <path d="M51,62 Q60,69 69,62" fill="none" stroke="${m.dark}" stroke-width="3" stroke-linecap="round" />
+            <text x="60" y="92" text-anchor="middle" font-size="38" font-weight="900" fill="#ffffff" stroke="${m.dark}" stroke-width="3.5" paint-order="stroke">${m.char}</text>
+          </svg>
+        `;
+      }
+
+      // Toast & Modal helpers
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const modalTitle = document.getElementById('modal-title');
+      const modalVisual = document.getElementById('modal-visual');
+      const modalBody = document.getElementById('modal-body');
+      const modalActions = document.getElementById('modal-actions');
+
+      function openModal({ title, visualHTML, body, buttons, row }) {
+        modalTitle.textContent = title || '';
+        modalVisual.innerHTML = visualHTML || '';
+        modalVisual.style.display = visualHTML ? 'flex' : 'none';
+        modalBody.textContent = body || '';
+        modalActions.innerHTML = '';
+        modalActions.classList.toggle('row', Boolean(row));
+        (buttons || []).forEach((b) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn ' + (b.className || 'btn-primary');
+          btn.textContent = b.label;
+          btn.addEventListener('click', () => {
+            if (!b.keepOpen) closeModal();
+            if (b.onClick) b.onClick();
+          });
+          modalActions.appendChild(btn);
+        });
+        modalBackdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+      }
+
+      function spawnFloatingText(container, text, extraClass) {
+        const el = document.createElement('div');
+        el.className = 'float-dmg' + (extraClass ? ' ' + extraClass : '');
+        el.textContent = text;
+        container.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 680);
+      }
+
+      function triggerShake(el) {
+        if (!el) return;
+        el.classList.remove('hit-anim');
+        void el.offsetWidth;
+        el.classList.add('hit-anim');
+      }
+
+      // Navigation & Screen Management
+      const SCREEN_TITLES = {
+        home: 'ひらがなモンスター',
+        wild: 'やせいモード（カメラ）',
+        battle: 'バトルステージ',
+        dex: 'ずかん ＆ チーム'
+      };
+
+      let currentScreen = 'home';
+
+      function goToScreen(name) {
+        if (!SCREEN_TITLES[name]) return;
+        if (currentScreen === 'battle' && name !== 'battle') {
+          stopBattleTimers();
+          showBattleSelectView();
+        }
+        if (currentScreen === 'wild' && name !== 'wild') {
+          stopCameraStream();
+          clearWildScanTimer();
+        }
+
+        currentScreen = name;
+        document.querySelectorAll('.screen').forEach((s) => {
+          s.classList.toggle('active', s.id === 'screen-' + name);
+        });
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.nav === name);
+        });
+        document.getElementById('header-title').textContent = SCREEN_TITLES[name];
+        document.getElementById('btn-home-top').style.visibility = name === 'home' ? 'hidden' : 'visible';
+
+        if (name === 'home') { BGM.start('home'); renderHome(); }
+        if (name === 'battle') { BGM.start('stage_select'); renderBattleSelect(); }
+        if (name === 'dex') { BGM.stop(); renderDex(); }
+        if (name === 'wild') { BGM.start('wild'); updateWildStatusText(); }
+      }
+
+      function updateMuteUI() {
+        const btn = document.getElementById('btn-mute');
+        btn.textContent = saveData.muted ? '🔇' : '🔊';
+        btn.classList.toggle('muted', saveData.muted);
+      }
+
+      // ① Home Renderer
+      function renderHome() {
+        const partnerId = saveData.party[0] || MONSTER_ORDER.find((id) => saveData.owned[id].caught) || null;
+        const art = document.getElementById('home-partner-art');
+        const label = document.getElementById('home-partner-label');
+
+        if (partnerId) {
+          const m = MONSTERS[partnerId];
+          const st = getEffectiveStats(partnerId);
+          art.innerHTML = `<div class="monster-svg-wrap slow-bob">${createMonsterSVG(partnerId, 134, false)}</div>`;
+          label.textContent = `あいぼう：${m.name}（Lv.${st.lv}）`;
+        } else {
+          art.innerHTML = `<div class="monster-svg-wrap slow-bob">${createMonsterSVG(null, 134, true)}</div>`;
+          label.textContent = 'あいぼう：？（やせいで つかまえよう！）';
+        }
+
+        const badgesEl = document.getElementById('home-badges');
+        badgesEl.innerHTML = '';
+        saveData.badges.forEach((b) => {
+          const pill = document.createElement('span');
+          pill.className = 'badge-pill';
+          pill.textContent = '🏅 ' + b;
+          badgesEl.appendChild(pill);
+        });
+
+        const caughtCount = MONSTER_ORDER.filter((id) => saveData.owned[id].caught).length;
+        document.getElementById('home-progress').textContent =
+          `ずかん ${caughtCount}/${MONSTER_ORDER.length} ・ クリア ${saveData.clearedStages.length}/${STAGES.length}`;
+      }
+
+      // ② Wild Mode Logic + Camera Capture & OCR
+      let cameraStream = null;
+      let scanTimer = null;
+      let ocrWorker = null;
+      let ocrBusy = false;
+      let activeRowTab = 'a';
+
+      let wildAttackTimer = null;
+      let wildTelegraphTimer = null;
+      const WILD_PLAYER_MAX_HP = 10;
+
+      let wildState = {
+        scanning: false,
+        id: null,
+        hp: 0,
+        maxHp: 0,
+        playerHp: WILD_PLAYER_MAX_HP,
+        hands: [],
+        rarity: 'normal',
+        statHp: 7,
+        statAtk: 5
+      };
+
+      const camVideo = document.getElementById('camera-video');
+      const roomDecor = document.getElementById('room-decor');
+      const camStatus = document.getElementById('cam-status');
+      const camToggleBtn = document.getElementById('btn-toggle-cam');
+      const scanFrame = document.getElementById('scan-frame');
+      const ocrCanvas = document.getElementById('ocr-canvas');
+      const ocrProgressBox = document.getElementById('ocr-progress-box');
+      const ocrProgressText = document.getElementById('ocr-progress-text');
+      const ocrProgressBar = document.getElementById('ocr-progress-bar');
+      const wildIdleHint = document.getElementById('wild-idle-hint');
+      const wildMonsterArea = document.getElementById('wild-monster-area');
+      const wildMonsterArt = document.getElementById('wild-monster-art');
+      const wildTapTarget = document.getElementById('wild-tap-target');
+      const wildName = document.getElementById('wild-name');
+      const wildHpText = document.getElementById('wild-hp-text');
+      const wildHpFill = document.getElementById('wild-hp-fill');
+      const wildScanState = document.getElementById('wild-scan-state');
+      const wildViewport = document.querySelector('.wild-viewport');
+      const wildPlayerHud = document.getElementById('wild-player-hud');
+      const wildPlayerHpText = document.getElementById('wild-player-hp-text');
+      const wildPlayerHpFill = document.getElementById('wild-player-hp-fill');
+      const photoFileInput = document.getElementById('photo-file-input');
+      const scanGrid = document.getElementById('scan-grid');
+
+      function renderScanButtons() {
+        const group = ROW_GROUPS.find((g) => g.key === activeRowTab) || ROW_GROUPS[0];
+        scanGrid.innerHTML = group.ids.map((id) => {
+          const m = MONSTERS[id];
+          return `<button class="scan-btn" type="button" data-scan="${id}"><span class="dot" style="background:${m.color};"></span>${m.char}</button>`;
+        }).join('') + `<button class="scan-btn rand" type="button" data-scan="random">🎲 ランダム</button>`;
+
+        scanGrid.querySelectorAll('[data-scan]').forEach((btn) => {
+          btn.addEventListener('click', () => startWildScan(btn.dataset.scan));
+        });
+      }
+
+      function clearWildAttackTimer() {
+        if (wildAttackTimer) {
+          clearTimeout(wildAttackTimer);
+          wildAttackTimer = null;
+        }
+        if (wildTelegraphTimer) {
+          clearTimeout(wildTelegraphTimer);
+          wildTelegraphTimer = null;
+        }
+        const wrap = wildMonsterArt.querySelector('.monster-svg-wrap');
+        if (wrap) wrap.classList.remove('monster-telegraph');
+      }
+
+      function clearWildScanTimer() {
+        if (scanTimer) {
+          clearTimeout(scanTimer);
+          scanTimer = null;
+        }
+        clearWildAttackTimer();
+        wildState.scanning = false;
+        scanFrame.classList.remove('scanning');
+      }
+
+      async function toggleCamera() {
+        if (cameraStream) {
+          stopCameraStream();
+          showToast('テストはいけいに もどしました');
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          camStatus.textContent = 'テストはいけい（カメラ非対応）';
+          showToast('カメラが使えないので「えらぶ」から しゃしんを よみこめるよ');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' },
+            audio: false
+          });
+          cameraStream = stream;
+          camVideo.srcObject = stream;
+          camVideo.classList.add('active');
+          roomDecor.classList.add('hidden');
+          camStatus.textContent = 'カメラ オン';
+          camToggleBtn.textContent = 'カメラをオフにする';
+          camToggleBtn.classList.add('on');
+        } catch (err) {
+          camStatus.textContent = 'テストはいけい';
+          showToast('カメラきょかが ないため テストはいけい・えらぶ で あそべます');
+        }
+      }
+
+      function stopCameraStream() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((t) => t.stop());
+          cameraStream = null;
+        }
+        camVideo.srcObject = null;
+        camVideo.classList.remove('active');
+        roomDecor.classList.remove('hidden');
+        camStatus.textContent = 'テストはいけい';
+        camToggleBtn.textContent = 'カメラをオンにする';
+        camToggleBtn.classList.remove('on');
+      }
+
+      function updateWildStatusText() {
+        if (ocrBusy) {
+          wildScanState.textContent = 'OCR よみとり中…';
+        } else if (wildState.scanning) {
+          wildScanState.textContent = 'スキャン中…';
+        } else if (wildState.id) {
+          wildScanState.textContent = 'バトル中！';
+        } else {
+          wildScanState.textContent = 'たいきちゅう';
+        }
+      }
+
+      function hideOcrPreview() {
+        ocrCanvas.classList.remove('visible');
+        ocrProgressBox.classList.remove('active');
+        scanFrame.classList.remove('scanning');
+      }
+
+      function setOcrProgress(text, pct) {
+        ocrProgressText.textContent = text;
+        ocrProgressBar.style.width = Math.max(5, Math.min(100, pct)) + '%';
+      }
+
+      // 撮影した画像をスキャン枠の正方形に中央トリミング＆コントラスト強調してOCRしやすくする
+      function drawSquareToCanvas(sourceEl, srcW, srcH) {
+        const size = 480;
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d');
+        const side = Math.min(srcW, srcH);
+        const sx = (srcW - side) / 2;
+        const sy = (srcH - side) / 2;
+        octx.fillStyle = '#ffffff';
+        octx.fillRect(0, 0, size, size);
+        octx.drawImage(sourceEl, sx, sy, side, side, 0, 0, size, size);
+
+        // プレビュー表示用
+        const pctx = ocrCanvas.getContext('2d');
+        ocrCanvas.width = 244;
+        ocrCanvas.height = 244;
+        pctx.drawImage(off, 0, 0, 244, 244);
+        ocrCanvas.classList.add('visible');
+
+        // OCR精度向上用のグレースケール＋コントラスト強調
+        const imgData = octx.getImageData(0, 0, size, size);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const gray = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+          const boosted = gray > 140 ? 255 : Math.max(0, (gray - 60) * 1.4);
+          d[i] = boosted;
+          d[i + 1] = boosted;
+          d[i + 2] = boosted;
+        }
+        octx.putImageData(imgData, 0, 0);
+        return off;
+      }
+
+      function findTargetMonsterFromText(rawText) {
+        if (!rawText) return null;
+        const cleaned = rawText.replace(/\s+/g, '');
+        for (let i = 0; i < cleaned.length; i++) {
+          const ch = cleaned[i];
+          if (CHAR_TO_ID[ch]) {
+            return { id: CHAR_TO_ID[ch], matchedChar: ch, raw: cleaned };
+          }
+        }
+        return null;
+      }
+
+      async function getOrCreateOcrWorker() {
+        if (ocrWorker) return ocrWorker;
+        if (!window.Tesseract || typeof window.Tesseract.createWorker !== 'function') {
+          throw new Error('OCRライブラリが よみこめませんでした');
+        }
+        setOcrProgress('もじよみとり じゅんびちゅう…', 15);
+        ocrWorker = await window.Tesseract.createWorker('jpn', 1, {
+          logger: (m) => {
+            if (m && typeof m.progress === 'number') {
+              const label = m.status === 'recognizing text'
+                ? 'もじを よみとりちゅう…'
+                : 'じしょを よみこみちゅう…';
+              setOcrProgress(`${label} ${Math.round(m.progress * 100)}%`, 15 + m.progress * 80);
+            }
+          }
+        });
+        return ocrWorker;
+      }
+
+      async function runOcrOnCanvas(procCanvas) {
+        if (ocrBusy) return;
+        ocrBusy = true;
+        clearWildScanTimer();
+        wildState.id = null;
+        wildMonsterArea.classList.remove('active');
+        wildIdleHint.style.display = 'none';
+        scanFrame.classList.add('scanning');
+        ocrProgressBox.classList.add('active');
+        setOcrProgress('しゃしんを ぶんせきちゅう…', 10);
+        updateWildStatusText();
+
+        let recognizedText = '';
+        let ocrError = null;
+
+        try {
+          const worker = await getOrCreateOcrWorker();
+          const result = await worker.recognize(procCanvas);
+          recognizedText = (result && result.data && result.data.text) ? result.data.text.trim() : '';
+        } catch (err) {
+          ocrError = err;
+        } finally {
+          ocrBusy = false;
+          scanFrame.classList.remove('scanning');
+          ocrProgressBox.classList.remove('active');
+          updateWildStatusText();
+        }
+
+        const match = findTargetMonsterFromText(recognizedText);
+        if (match) {
+          hideOcrPreview();
+          const m = MONSTERS[match.id];
+          showToast(`「${match.matchedChar}」を はっけん！ ${m.name} が あらわれた！`);
+          spawnWildMonster(match.id);
+          return;
+        }
+
+        // うまく読めなかった／オフライン時の親切なフォールバック
+        const bodyMsg = ocrError
+          ? 'いまは じどうよみとりが つかえませんでした。\nしたの「あ行・か行」ボタンで とった もじを えらんでね！'
+          : (recognizedText
+              ? `よみとった もじ：「${recognizedText.slice(0, 18)}」\nあ〜こ が みつかりませんでした。\nもういちど とるか、したのボタンで えらんでね！`
+              : 'もじが はっきり うつりませんでした。\nおおきく あかるく とるか、したのボタンで えらんでね！');
+
+        openModal({
+          title: 'もういちど とってみよう！',
+          visualHTML: '<div style="font-size:48px;">🔍</div>',
+          body: bodyMsg,
+          buttons: [
+            {
+              label: 'とりなおす',
+              className: 'btn-green',
+              onClick: () => resetWildToIdle()
+            },
+            {
+              label: 'したのボタンで えらぶ',
+              className: 'btn-light',
+              onClick: () => resetWildToIdle()
+            }
+          ]
+        });
+      }
+
+      function handleShutterClick() {
+        if (ocrBusy || wildState.scanning) return;
+        SFX.shutter();
+
+        if (cameraStream && camVideo.videoWidth > 0 && camVideo.videoHeight > 0) {
+          const proc = drawSquareToCanvas(camVideo, camVideo.videoWidth, camVideo.videoHeight);
+          runOcrOnCanvas(proc);
+        } else {
+          // カメラオフ時は写真撮影／画像選択ピッカーを開く
+          photoFileInput.value = '';
+          photoFileInput.click();
+        }
+      }
+
+      function handleFileSelected(evt) {
+        const file = evt.target.files && evt.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const proc = drawSquareToCanvas(img, img.width, img.height);
+            runOcrOnCanvas(proc);
+          };
+          img.onerror = () => showToast('しゃしんを よみこめませんでした');
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function startWildScan(target) {
+        if (wildState.scanning || ocrBusy) return;
+        SFX.scan();
+        clearWildScanTimer();
+        hideOcrPreview();
+        wildState.scanning = true;
+        wildState.id = null;
+        wildMonsterArea.classList.remove('active');
+        wildIdleHint.style.display = 'none';
+        scanFrame.classList.add('scanning');
+        updateWildStatusText();
+
+        const chosenId = target === 'random'
+          ? MONSTER_ORDER[Math.floor(Math.random() * MONSTER_ORDER.length)]
+          : target;
+
+        scanTimer = setTimeout(() => {
+          wildState.scanning = false;
+          scanFrame.classList.remove('scanning');
+          spawnWildMonster(chosenId);
+        }, 400);
+      }
+
+      function spawnWildMonster(id) {
+        const m = MONSTERS[id];
+        const rolled = rollStatsForRarity(rollRarity());
+        const maxHp = rolled.rarity === 'super'
+          ? randInt(16, 22)
+          : (rolled.rarity === 'rare' ? randInt(11, 16) : randInt(6, 10));
+        clearWildAttackTimer();
+        wildState.id = id;
+        wildState.hp = maxHp;
+        wildState.maxHp = maxHp;
+        wildState.playerHp = WILD_PLAYER_MAX_HP;
+        wildState.hands = randomHands();
+        wildState.rarity = rolled.rarity;
+        wildState.statHp = rolled.statHp;
+        wildState.statAtk = rolled.statAtk;
+
+        wildMonsterArt.innerHTML = `<div class="monster-svg-wrap wild-rarity-glow ${rolled.rarity}">${createMonsterSVG(id, 134, false)}</div>`;
+        wildName.textContent = `[${RARITY_INFO[rolled.rarity].short}] ${m.name}（${m.char}）`;
+        if (rolled.rarity === 'super') {
+          showToast(`✨ 超レアな ${m.name} が あらわれた！！`);
+        } else if (rolled.rarity === 'rare') {
+          showToast(`🌟 レアな ${m.name} が あらわれた！`);
+        }
+        updateWildHP();
+        updateWildPlayerHP();
+        wildPlayerHud.classList.add('active');
+        wildIdleHint.style.display = 'none';
+        wildMonsterArea.classList.add('active');
+        updateWildStatusText();
+        scheduleWildCounterAttack();
+      }
+
+      function updateWildPlayerHP() {
+        const hp = Math.max(0, wildState.playerHp);
+        const pct = Math.max(0, Math.round((hp / WILD_PLAYER_MAX_HP) * 100));
+        wildPlayerHpText.textContent = `${hp} / ${WILD_PLAYER_MAX_HP}`;
+        wildPlayerHpFill.style.width = pct + '%';
+        wildPlayerHpFill.classList.toggle('mid', pct <= 50 && pct > 30);
+        wildPlayerHpFill.classList.toggle('low', pct <= 30);
+        const isPinch = hp > 0 && hp <= 3;
+        wildPlayerHud.classList.toggle('pinch', isPinch);
+        wildViewport.classList.toggle('pinch-border', isPinch);
+      }
+
+      function scheduleWildCounterAttack() {
+        clearWildAttackTimer();
+        if (!wildState.id || wildState.hp <= 0 || wildState.playerHp <= 0) return;
+
+        // 1.7〜2.6秒ごとに反撃の予備動作
+        const waitMs = 1700 + Math.floor(Math.random() * 900);
+        wildAttackTimer = setTimeout(() => {
+          if (!wildState.id || wildState.hp <= 0 || wildState.playerHp <= 0) return;
+          const wrap = wildMonsterArt.querySelector('.monster-svg-wrap');
+          if (wrap) wrap.classList.add('monster-telegraph');
+          playTone(300, 0.12, 'sawtooth', 0.06, 0, 440);
+          spawnFloatingText(wildTapTarget, '！こうげき！', 'crit');
+
+          wildTelegraphTimer = setTimeout(() => {
+            if (wrap) wrap.classList.remove('monster-telegraph');
+            if (!wildState.id || wildState.hp <= 0 || wildState.playerHp <= 0) return;
+
+            const isHeavy = (wildState.id === 'o' || wildState.id === 'ko') && Math.random() < 0.45;
+            const dmg = isHeavy ? 2 : 1;
+            wildState.playerHp = Math.max(0, wildState.playerHp - dmg);
+            updateWildPlayerHP();
+
+            SFX.lose();
+            wildViewport.classList.remove('player-hit');
+            void wildViewport.offsetWidth;
+            wildViewport.classList.add('player-hit');
+            spawnFloatingText(wildPlayerHud, `-${dmg}!`, '');
+
+            if (wildState.playerHp <= 0) {
+              const escapedId = wildState.id;
+              wildState.id = null;
+              clearWildAttackTimer();
+              setTimeout(() => handleWildEscaped(escapedId), 260);
+              return;
+            }
+            scheduleWildCounterAttack();
+          }, 480);
+        }, waitMs);
+      }
+
+      function handleWildEscaped(id) {
+        const m = MONSTERS[id];
+        wildPlayerHud.classList.remove('active');
+        wildViewport.classList.remove('pinch-border');
+        wildMonsterArea.classList.remove('active');
+        openModal({
+          title: '💨 にげられて しまった…',
+          visualHTML: `<div class="monster-svg-wrap" style="opacity:0.55; filter:grayscale(0.6);">${createMonsterSVG(id, 112, false)}</div>`,
+          body: `あなたの HP が 0 になったため
+「${m.name}」は にげてしまった！
+つぎは すばやく タップして つかまえよう！`,
+          buttons: [
+            {
+              label: 'もういちど さがす！',
+              className: 'btn-primary',
+              onClick: () => resetWildToIdle()
+            }
+          ]
+        });
+      }
+
+      function updateWildHP() {
+        const pct = Math.max(0, Math.round((wildState.hp / wildState.maxHp) * 100));
+        wildHpText.textContent = `${Math.max(0, wildState.hp)} / ${wildState.maxHp}`;
+        wildHpFill.style.width = pct + '%';
+        wildHpFill.classList.toggle('mid', pct <= 50 && pct > 25);
+        wildHpFill.classList.toggle('low', pct <= 25);
+      }
+
+      function resetWildToIdle() {
+        clearWildAttackTimer();
+        hideOcrPreview();
+        wildState.id = null;
+        wildState.hp = 0;
+        wildState.maxHp = 0;
+        wildState.playerHp = WILD_PLAYER_MAX_HP;
+        wildPlayerHud.classList.remove('active', 'pinch');
+        wildViewport.classList.remove('pinch-border');
+        wildMonsterArea.classList.remove('active');
+        wildIdleHint.style.display = 'block';
+        updateWildStatusText();
+      }
+
+      function handleWildTap() {
+        if (!wildState.id || wildState.hp <= 0 || wildState.playerHp <= 0) return;
+        const isCrit = Math.random() < 0.1;
+        const dmg = isCrit ? 2 : 1;
+        wildState.hp = Math.max(0, wildState.hp - dmg);
+        updateWildHP();
+
+        if (isCrit) {
+          SFX.crit();
+          spawnFloatingText(wildTapTarget, '-2! CRIT!', 'crit');
+        } else {
+          SFX.tap();
+          spawnFloatingText(wildTapTarget, '-1', '');
+        }
+        triggerShake(wildMonsterArt);
+
+        if (wildState.hp <= 0) {
+          const id = wildState.id;
+          wildState.id = null;
+          clearWildAttackTimer();
+          wildPlayerHud.classList.remove('pinch');
+          wildViewport.classList.remove('pinch-border');
+          setTimeout(() => completeWildCatch(id), 220);
+        }
+      }
+
+      function completeWildCatch(id) {
+        const m = MONSTERS[id];
+        const entry = saveData.owned[id];
+        const isFirst = !entry.caught;
+        const caughtHands = wildState.hands && wildState.hands.length === 3 ? wildState.hands.slice() : randomHands();
+        const caughtRarity = wildState.rarity || 'normal';
+        const caughtHp = wildState.statHp || 7;
+        const caughtAtk = wildState.statAtk || 5;
+
+        const oldRank = (RARITY_INFO[entry.rarity] || RARITY_INFO.normal).rank;
+        const newRank = (RARITY_INFO[caughtRarity] || RARITY_INFO.normal).rank;
+        const upgraded = !isFirst && (
+          newRank > oldRank ||
+          (newRank === oldRank && (caughtHp + caughtAtk) > ((entry.statHp || 0) + (entry.statAtk || 0)))
+        );
+
+        const newBoxMon = {
+          uid: 'b_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+          id,
+          rarity: caughtRarity,
+          statHp: caughtHp,
+          statAtk: caughtAtk,
+          hands: caughtHands,
+          caughtAt: new Date().toLocaleDateString('ja-JP')
+        };
+
+        if (!Array.isArray(saveData.box)) saveData.box = [];
+        if (saveData.box.length >= MAX_BOX_SIZE) {
+          // 99体上限！強制的に「野生に返す」選択モードへ
+          SFX.lose();
+          openForceReleaseModal(newBoxMon, () => {
+            entry.caught = true;
+            entry.count += 1;
+            entry.lv = calcLv(entry.count);
+            if (isFirst || upgraded) {
+              entry.rarity = caughtRarity;
+              entry.statHp = caughtHp;
+              entry.statAtk = caughtAtk;
+              entry.hands = caughtHands;
+            }
+            if (isFirst && saveData.party.length < 3 && !saveData.party.includes(id)) {
+              saveData.party.push(id);
+            }
+            persistSave();
+            resetWildToIdle();
+          });
+          return;
+        }
+
+        saveData.box.push(newBoxMon);
+        entry.caught = true;
+        entry.count += 1;
+        entry.lv = calcLv(entry.count);
+        if (isFirst || upgraded) {
+          entry.rarity = caughtRarity;
+          entry.statHp = caughtHp;
+          entry.statAtk = caughtAtk;
+          entry.hands = caughtHands;
+        }
+
+        let addedToTeam = false;
+        if (isFirst && saveData.party.length < 3 && !saveData.party.includes(id)) {
+          saveData.party.push(id);
+          addedToTeam = true;
+        }
+        persistSave();
+        if (caughtRarity === 'super') {
+          SFX.win();
+        } else {
+          SFX.catch();
+        }
+
+        const rLabel = RARITY_INFO[caughtRarity].label;
+        const title = caughtRarity === 'super'
+          ? '✨ 超レア ゲット！！ ✨'
+          : (isFirst ? 'やったー！ なかまになった！' : (upgraded ? '🌟 つよい こたいに こうしん！' : 'ゲット！ ほかく数 +1！'));
+        const body = isFirst
+          ? `「${m.name}」（${rLabel}）が なかまになった！\nHP ${caughtHp} / ATK ${caughtAtk}` + (addedToTeam ? '\nチームに じどうで ついかされたよ！' : '\nずかんから チームに いれられるよ！')
+          : `「${m.name}」（${rLabel}）を ゲット！\nHP ${caughtHp} / ATK ${caughtAtk}（Lv.${entry.lv}）` + (upgraded ? '\n✨ まえより つよくなったよ！' : `\nいま ぜんぶで ${entry.count}たい！`);
+
+        openModal({
+          title,
+          visualHTML: `<div style="display:flex; flex-direction:column; align-items:center; gap:6px;">${renderRarityBadgeHTML(caughtRarity)}<div class="monster-svg-wrap wild-rarity-glow ${caughtRarity}">${createMonsterSVG(id, 118, false)}</div><div style="font-size:11px; font-weight:800; color:#64748b;">じゃんけんの てもち</div>${renderHandsMiniHTML(caughtHands)}</div>`,
+          body,
+          buttons: [
+            {
+              label: 'つぎを さがす！',
+              className: 'btn-green',
+              onClick: () => resetWildToIdle()
+            }
+          ]
+        });
+      }
+
+      // ③ Battle Screen Logic (10s Turn Timer, Alternating Attack & Guard, RPS)
+      let battleTimers = [];
+      let turnCountdownId = null;
+      let turnTimeLeft = 59.0;
+      const TURN_LIMIT_SEC = 59.0;
+      let battleState = null;
+
+      const battleSelectView = document.getElementById('battle-select-view');
+      const battleArenaView = document.getElementById('battle-arena-view');
+      const rpsClashEl = document.getElementById('rps-clash');
+      const arenaFieldEl = document.getElementById('arena-field');
+      const turnBannerEl = document.getElementById('turn-banner');
+      const rpsPanelEl = document.getElementById('rps-panel');
+      const rpsPanelTitle = document.getElementById('rps-panel-title');
+      const rpsBtnRow = document.getElementById('rps-btn-row');
+      const turnTimerNum = document.getElementById('turn-timer-num');
+      const turnTimerFill = document.getElementById('turn-timer-fill');
+      const battleLogMain = document.getElementById('battle-log-main');
+      const battleLogSub = document.getElementById('battle-log-sub');
+
+      function scheduleBattleStep(fn, ms) {
+        const id = setTimeout(() => {
+          battleTimers = battleTimers.filter((t) => t !== id);
+          fn();
+        }, ms);
+        battleTimers.push(id);
+        return id;
+      }
+
+      function stopTurnTimer() {
+        if (turnCountdownId) {
+          clearInterval(turnCountdownId);
+          turnCountdownId = null;
+        }
+      }
+
+      function stopBattleTimers() {
+        battleTimers.forEach((id) => clearTimeout(id));
+        battleTimers = [];
+        stopTurnTimer();
+      }
+
+      function updateTurnTimerUI() {
+        const sec = Math.max(0, turnTimeLeft);
+        const pct = Math.max(0, Math.min(100, (sec / TURN_LIMIT_SEC) * 100));
+        turnTimerNum.textContent = Math.ceil(sec) + 's';
+        turnTimerFill.style.width = pct + '%';
+        const isWarn = sec <= 5 && sec > 3;
+        const isUrgent = sec <= 3;
+        turnTimerNum.classList.toggle('urgent', isUrgent);
+        turnTimerFill.classList.toggle('warn', isWarn);
+        turnTimerFill.classList.toggle('urgent', isUrgent);
+      }
+
+      function startTurnTimer() {
+        stopTurnTimer();
+        turnTimeLeft = TURN_LIMIT_SEC;
+        updateTurnTimerUI();
+        turnCountdownId = setInterval(() => {
+          if (!battleState || battleState.ended || battleState.resolving) {
+            stopTurnTimer();
+            return;
+          }
+          turnTimeLeft = Math.max(0, turnTimeLeft - 0.1);
+          updateTurnTimerUI();
+          if (turnTimeLeft <= 0) {
+            stopTurnTimer();
+            handleTurnTimeout();
+          }
+        }, 100);
+      }
+
+      function showBattleSelectView() {
+        battleSelectView.classList.remove('hidden');
+        battleArenaView.classList.remove('active');
+        if (currentScreen === 'battle') BGM.start('stage_select');
+      }
+
+      function renderBattleSelect() {
+        const partyIcons = document.getElementById('battle-party-icons');
+        const partyCount = document.getElementById('battle-party-count');
+        partyCount.textContent = `${saveData.party.length} / 3`;
+
+        if (saveData.party.length === 0) {
+          partyIcons.innerHTML = `
+            <div class="empty-guide" style="width:100%;">
+              <span>まずは『やせい』でつかまえよう！</span>
+              <button id="btn-empty-go-wild" class="btn btn-green" type="button" style="padding:8px 16px; font-size:13px;">📷 やせいへ いく</button>
+            </div>
+          `;
+          const goBtn = document.getElementById('btn-empty-go-wild');
+          if (goBtn) goBtn.addEventListener('click', () => goToScreen('wild'));
+        } else {
+          partyIcons.innerHTML = saveData.party.map((id) => {
+            const m = MONSTERS[id];
+            const st = getEffectiveStats(id);
+            const hands = normalizeHands(saveData.owned[id].hands);
+            return `
+              <div class="mini-chip">
+                ${createMonsterSVG(id, 32, false)}
+                <div>
+                  <div>${m.name}</div>
+                  <div style="font-size:10px; color:#64748b;">Lv.${st.lv} / ATK ${st.atk}</div>
+                  ${renderHandsMiniHTML(hands)}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const list = document.getElementById('stage-list');
+        list.innerHTML = '';
+
+        ROW_GROUPS.forEach((group) => {
+          const heading = document.createElement('div');
+          heading.className = 'stage-group-label';
+          const ROW_STAGE_LABELS = { a: '🔥 あ行ステージ', ka: '🌿 か行ステージ', sa: '⚡ さ行ステージ', ta: '🍂 た行ステージ', na: '🌊 な行ステージ', ha: '🌸 は行ステージ', ma: '🍀 ま行ステージ', ya: '❄️ や行ステージ', ra: '🦁 ら行ステージ', wa: '👑 わ行ステージ' }; heading.textContent = ROW_STAGE_LABELS[group.key] || group.label;
+          list.appendChild(heading);
+
+          STAGES.filter((s) => s.row === group.key).forEach((stage) => {
+            const cleared = saveData.clearedStages.includes(stage.id);
+            const card = document.createElement('div');
+            card.className = 'stage-card' + (cleared ? ' cleared' : '');
+
+            const enemyIcons = stage.enemies.map((e) => createMonsterSVG(e.id, 36, false)).join('');
+            card.innerHTML = `
+              <div class="stage-head">
+                <div>
+                  <span class="stage-num ${stage.row === 'a' ? '' : stage.row}">Stage ${stage.id}</span>
+                  <h3 class="stage-name">${stage.name}</h3>
+                </div>
+                ${cleared ? '<span class="clear-badge">★ CLEAR</span>' : ''}
+              </div>
+              <div class="stage-meta">
+                <div class="stage-enemies-row">${enemyIcons}</div>
+                <span>🎁 ${stage.rewardText}</span>
+              </div>
+              <button class="btn btn-primary" type="button" ${saveData.party.length === 0 ? 'disabled' : ''}>
+                ${saveData.party.length === 0 ? 'モンスターを つかまえよう' : 'ちょうせん する！'}
+              </button>
+            `;
+            card.querySelector('button').addEventListener('click', () => startBattle(stage.id));
+            list.appendChild(card);
+          });
+        });
+      }
+
+      function startBattle(stageId) {
+        if (saveData.party.length === 0) {
+          showToast('まずは『やせい』でつかまえよう！');
+          return;
+        }
+        const stage = STAGES.find((s) => s.id === stageId);
+        if (!stage) return;
+
+        stopBattleTimers();
+        BGM.start('battle');
+
+        battleState = {
+          stage,
+          phase: 'ally_attack', // 'ally_attack' | 'enemy_attack'
+          allyCursor: 0,
+          enemyCursor: 0,
+          activeAllyIdx: 0,
+          activeEnemyIdx: 0,
+          ended: false,
+          resolving: false,
+          allies: saveData.party.map((id) => {
+            const st = getEffectiveStats(id);
+            return {
+              id,
+              name: MONSTERS[id].name,
+              hp: st.hp,
+              maxHp: st.hp,
+              atk: st.atk,
+              hands: normalizeHands(saveData.owned[id].hands)
+            };
+          }),
+          enemies: stage.enemies.map((e) => ({
+            id: e.id,
+            name: MONSTERS[e.id].name,
+            hp: e.hp,
+            maxHp: e.hp,
+            atk: e.atk,
+            hands: randomHands()
+          }))
+        };
+
+        document.getElementById('arena-stage-title').textContent = `Stage ${stage.id}：${stage.name}`;
+        rpsClashEl.innerHTML = '<div class="wild-hint" style="font-size:12px; padding:6px 12px;">59びょう いないに えらぼう！</div>';
+        battleLogMain.textContent = 'バトル かいし！ みかたの こうげきターン！';
+        battleLogSub.textContent = 'てきの てもち3つを みて てを えらぼう！';
+        battleSelectView.classList.add('hidden');
+        battleArenaView.classList.add('active');
+        renderArena();
+        renderPhaseControls();
+      }
+
+      function findNextAliveIndex(list, startIdx) {
+        if (!Array.isArray(list) || list.length === 0) return -1;
+        for (let offset = 0; offset < list.length; offset++) {
+          const idx = (startIdx + offset) % list.length;
+          if (list[idx].hp > 0) return idx;
+        }
+        return -1;
+      }
+
+      function syncTurnVisuals() {
+        if (!battleState) return;
+        const isAlly = battleState.phase === 'ally_attack';
+        arenaFieldEl.classList.toggle('ally-turn', isAlly);
+        arenaFieldEl.classList.toggle('enemy-turn', !isAlly);
+        rpsPanelEl.classList.toggle('ally-turn', isAlly);
+        rpsPanelEl.classList.toggle('enemy-turn', !isAlly);
+        turnBannerEl.className = 'turn-banner ' + (isAlly ? 'ally' : 'enemy');
+        turnBannerEl.textContent = isAlly ? '🔵 みかたの こうげきターン' : '🔴 てきの こうげきターン';
+      }
+
+      function renderArena() {
+        if (!battleState) return;
+        const enemiesEl = document.getElementById('arena-enemies');
+        const alliesEl = document.getElementById('arena-allies');
+
+        const activeAllyIdx = findNextAliveIndex(battleState.allies, battleState.allyCursor);
+        const activeEnemyIdx = findNextAliveIndex(battleState.enemies, battleState.enemyCursor);
+        battleState.activeAllyIdx = activeAllyIdx;
+        battleState.activeEnemyIdx = activeEnemyIdx;
+        const isAllyPhase = battleState.phase === 'ally_attack';
+
+        syncTurnVisuals();
+
+        enemiesEl.innerHTML = battleState.enemies.map((e, i) => {
+          const pct = Math.max(0, Math.round((e.hp / e.maxHp) * 100));
+          const hpCls = pct <= 25 ? 'low' : pct <= 50 ? 'mid' : '';
+          const isTarget = i === activeEnemyIdx;
+          const badge = isTarget ? `<span class="turn-order-badge enemy">${isAllyPhase ? 'ねらいめ' : '▲ ばん！'}</span>` : '';
+          return `
+            <div id="enemy-card-${i}" class="combatant-card ${e.hp <= 0 ? 'ko' : ''} ${isTarget && !isAllyPhase ? 'active-enemy' : (isTarget ? 'front' : '')}">${badge}
+              <div class="monster-svg-wrap" style="animation-delay:${i * 0.2}s;">${createMonsterSVG(e.id, 60, false)}</div>
+              <div class="combatant-name">${e.name}</div>
+              <div class="combatant-hp-text">HP ${Math.max(0, e.hp)}/${e.maxHp}</div>
+              <div class="hp-bar"><div class="hp-fill ${hpCls}" style="width:${pct}%;"></div></div>
+              ${renderHandsMiniHTML(e.hands)}
+            </div>
+          `;
+        }).join('');
+
+        alliesEl.innerHTML = battleState.allies.map((a, i) => {
+          const pct = Math.max(0, Math.round((a.hp / a.maxHp) * 100));
+          const hpCls = pct <= 25 ? 'low' : pct <= 50 ? 'mid' : '';
+          const isTurn = i === activeAllyIdx;
+          const badge = isTurn ? `<span class="turn-order-badge">${i + 1}ばん ${isAllyPhase ? '▲' : '🛡️'}</span>` : `<span class="turn-order-badge" style="background:#64748b;">${i + 1}ばん</span>`;
+          return `
+            <div id="ally-card-${i}" class="combatant-card ${a.hp <= 0 ? 'ko' : ''} ${isTurn && isAllyPhase ? 'active-ally' : (isTurn ? 'front' : '')}">${badge}
+              <div class="monster-svg-wrap" style="animation-delay:${i * 0.25}s;">${createMonsterSVG(a.id, 60, false)}</div>
+              <div class="combatant-name">${a.name}</div>
+              <div class="combatant-hp-text">HP ${Math.max(0, a.hp)}/${a.maxHp}</div>
+              <div class="hp-bar"><div class="hp-fill ${hpCls}" style="width:${pct}%;"></div></div>
+              ${renderHandsMiniHTML(a.hands)}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderPhaseControls() {
+        if (!battleState || battleState.ended) {
+          rpsBtnRow.innerHTML = '';
+          stopTurnTimer();
+          return;
+        }
+        const allyIdx = findNextAliveIndex(battleState.allies, battleState.allyCursor);
+        const enemyIdx = findNextAliveIndex(battleState.enemies, battleState.enemyCursor);
+        if (allyIdx === -1 || enemyIdx === -1) return;
+        battleState.activeAllyIdx = allyIdx;
+        battleState.activeEnemyIdx = enemyIdx;
+
+        syncTurnVisuals();
+        renderArena();
+
+        const ally = battleState.allies[allyIdx];
+        const enemy = battleState.enemies[enemyIdx];
+
+        rpsBtnRow.classList.remove('two-col');
+        if (battleState.phase === 'ally_attack') {
+          rpsPanelTitle.textContent = `【こうげき】${allyIdx + 1}ばん ${ally.name} の てを えらぼう！`;
+        } else {
+          rpsPanelTitle.textContent = `【まもり】${enemy.name} が くる！ じゃんけんで ガードしよう！`;
+        }
+
+        rpsBtnRow.innerHTML = '';
+        ally.hands.forEach((handKey) => {
+          const info = RPS_INFO[handKey];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `rps-btn ${handKey}`;
+          btn.disabled = battleState.resolving;
+          btn.innerHTML = `<span class="rps-ico">${info.icon}</span><span class="rps-lbl">${info.label}</span>`;
+          btn.addEventListener('click', () => {
+            if (battleState.phase === 'ally_attack') {
+              handleAllyAttackChoice(handKey);
+            } else {
+              resolveEnemyAttackTurn(handKey, false);
+            }
+          });
+          rpsBtnRow.appendChild(btn);
+        });
+
+        if (!battleState.resolving) {
+          speakVoice(battleState.phase === 'ally_attack' ? 'きみの番だよ。' : 'あいての番だよ');
+          startTurnTimer();
+        }
+      }
+
+      function runJankenSequence({ playerHand, enemyHand, onReveal, onDamage, onComplete }) {
+        // ステップ1: じゃぁーんけぇーん… (3秒)
+        rpsClashEl.innerHTML = `
+          <div class="rps-vs-pill suspense">
+            <span>✊</span>
+            <span style="font-size:16px;">じゃぁーん、けぇーん…</span>
+            <span>✊</span>
+          </div>
+        `;
+        battleLogMain.textContent = 'じゃぁーん、けぇーん……';
+        battleLogSub.textContent = 'なにが でるかな？';
+        speakVoice('じゃぁーん、けぇーん');
+        playTone(440, 0.22, 'triangle', 0.08, 0, 523.25);
+
+        scheduleBattleStep(() => {
+          if (!battleState || battleState.ended) return;
+
+          // ステップ2: ポぉン！！でお互いの手を表示 (2秒)
+          speakVoice('ぽぉーん！');
+          playTone(659.25, 0.18, 'triangle', 0.14, 0, 880);
+          onReveal();
+
+          scheduleBattleStep(() => {
+            if (!battleState || battleState.ended) return;
+
+            // ステップ3: 一呼吸置いてゆっくりダメージ演出
+            const isFinished = onDamage();
+            if (isFinished) {
+              scheduleBattleStep(() => onComplete(true), 1200);
+              return;
+            }
+            scheduleBattleStep(() => onComplete(false), 1400);
+          }, 2000);
+        }, 3000);
+      }
+
+      function handleTurnTimeout() {
+        if (!battleState || battleState.ended || battleState.resolving) return;
+        showToast('じかんぎれ！');
+        if (battleState.phase === 'ally_attack') {
+          battleState.resolving = true;
+          stopTurnTimer();
+          renderPhaseControls();
+          rpsClashEl.innerHTML = '<div class="rps-vs-pill"><span class="rps-result-badge lose">じかんぎれ！</span></div>';
+          battleLogMain.textContent = 'じかんぎれ… こうげきが だせなかった！';
+          battleLogSub.textContent = 'つぎは てきの こうげき！';
+          scheduleBattleStep(() => {
+            if (!battleState || battleState.ended) return;
+            battleState.resolving = false;
+            battleState.phase = 'enemy_attack';
+            renderPhaseControls();
+          }, 1200);
+        } else {
+          resolveEnemyAttackTurn(null, true);
+        }
+      }
+
+      function handleAllyAttackChoice(playerHand) {
+        if (!battleState || battleState.ended || battleState.resolving || battleState.phase !== 'ally_attack') return;
+        const allyIdx = findNextAliveIndex(battleState.allies, battleState.allyCursor);
+        const enemyIdx = findNextAliveIndex(battleState.enemies, battleState.enemyCursor);
+        if (allyIdx === -1 || enemyIdx === -1) return;
+
+        battleState.resolving = true;
+        stopTurnTimer();
+        renderPhaseControls();
+
+        const ally = battleState.allies[allyIdx];
+        const enemy = battleState.enemies[enemyIdx];
+        const enemyHand = enemy.hands[Math.floor(Math.random() * enemy.hands.length)];
+        const result = judgeRps(playerHand, enemyHand);
+
+        runJankenSequence({
+          playerHand,
+          enemyHand,
+          onReveal: () => {
+            const badgeText = result === 'win' ? 'こうげきHIT!' : (result === 'draw' ? 'あいこ！' : '🛡️ ガードされた');
+            rpsClashEl.innerHTML = `
+              <div class="rps-vs-pill">
+                <span>${RPS_INFO[playerHand].icon}</span>
+                <span class="rps-vs-mid">VS</span>
+                <span>${RPS_INFO[enemyHand].icon}</span>
+                <span class="rps-result-badge ${result}">${badgeText}</span>
+              </div>
+            `;
+            battleLogMain.textContent = 'ポぉン！！';
+            battleLogSub.textContent = result === 'win'
+              ? `${ally.name} の かち！ こうげきが とおる！`
+              : (result === 'draw' ? 'あいこ！ かすりあたりだ！' : `${enemy.name} が ガードに せいこう！`);
+          },
+          onDamage: () => {
+            let dmg = 0;
+            if (result === 'win') {
+              dmg = Math.ceil(ally.atk * 1.5);
+              enemy.hp = Math.max(0, enemy.hp - dmg);
+              SFX.nice();
+              battleLogMain.textContent = `${ally.name}の こうげき！ ${dmg}ダメージ！`;
+              battleLogSub.textContent = enemy.hp <= 0 ? `${enemy.name}を たおした！` : 'つぎは てきの こうげきターン！';
+            } else if (result === 'draw') {
+              dmg = Math.max(1, Math.ceil(ally.atk * 0.4));
+              enemy.hp = Math.max(0, enemy.hp - dmg);
+              SFX.tap();
+              battleLogMain.textContent = `あいこ！ かすりあたりで ${dmg}ダメージ！`;
+              battleLogSub.textContent = enemy.hp <= 0 ? `${enemy.name}を たおした！` : 'つぎは てきの こうげきターン！';
+            } else {
+              SFX.tap();
+              battleLogMain.textContent = `${enemy.name}の 🛡️ガードせいこう！`;
+              battleLogSub.textContent = '0ダメージ！ つぎは てきの こうげきターン！';
+            }
+
+            renderArena();
+            const allyCard = document.getElementById('ally-card-' + allyIdx);
+            const enemyCard = document.getElementById('enemy-card-' + enemyIdx);
+            if (dmg > 0 && enemyCard) {
+              if (allyCard) {
+                allyCard.classList.remove('lunge-up');
+                void allyCard.offsetWidth;
+                allyCard.classList.add('lunge-up');
+              }
+              triggerShake(enemyCard);
+              spawnFloatingText(enemyCard, result === 'win' ? `HIT! -${dmg}` : `-${dmg}`, result === 'win' ? 'nice' : '');
+            } else if (enemyCard) {
+              spawnFloatingText(enemyCard, '🛡️ GUARD!', '');
+            }
+
+            if (battleState.enemies.every((e) => e.hp <= 0)) {
+              battleState.ended = true;
+              return true;
+            }
+            return false;
+          },
+          onComplete: (won) => {
+            if (won) {
+              finishBattle(true);
+              return;
+            }
+            if (!battleState || battleState.ended) return;
+            battleState.resolving = false;
+            battleState.phase = 'enemy_attack';
+            renderPhaseControls();
+          }
+        });
+      }
+
+      function resolveEnemyAttackTurn(playerHand, isTimeout) {
+        if (!battleState || battleState.ended || battleState.resolving || battleState.phase !== 'enemy_attack') return;
+        const allyIdx = findNextAliveIndex(battleState.allies, battleState.allyCursor);
+        const enemyIdx = findNextAliveIndex(battleState.enemies, battleState.enemyCursor);
+        if (allyIdx === -1 || enemyIdx === -1) return;
+
+        battleState.resolving = true;
+        stopTurnTimer();
+        renderPhaseControls();
+
+        const ally = battleState.allies[allyIdx];
+        const enemy = battleState.enemies[enemyIdx];
+        const enemyHand = enemy.hands[Math.floor(Math.random() * enemy.hands.length)];
+
+        if (isTimeout || !playerHand) {
+          const dmg = enemy.atk;
+          ally.hp = Math.max(0, ally.hp - dmg);
+          SFX.lose();
+          rpsClashEl.innerHTML = '<div class="rps-vs-pill"><span class="rps-result-badge lose">じかんぎれ！</span></div>';
+          battleLogMain.textContent = `じかんぎれ！ ${enemy.name}の こうげき！ ${dmg}ダメージ！`;
+          battleLogSub.textContent = ally.hp <= 0 ? `${ally.name}は つかれちゃった…` : 'つぎは みかたの こうげき！';
+          renderArena();
+          const allyCard = document.getElementById('ally-card-' + allyIdx);
+          if (allyCard) {
+            triggerShake(allyCard);
+            spawnFloatingText(allyCard, `-${dmg}`, '');
+          }
+          if (battleState.allies.every((a) => a.hp <= 0)) {
+            battleState.ended = true;
+            scheduleBattleStep(() => finishBattle(false), 1200);
+            return;
+          }
+          battleState.allyCursor = (allyIdx + 1) % battleState.allies.length;
+          battleState.enemyCursor = (enemyIdx + 1) % battleState.enemies.length;
+          scheduleBattleStep(() => {
+            if (!battleState || battleState.ended) return;
+            battleState.resolving = false;
+            battleState.phase = 'ally_attack';
+            renderPhaseControls();
+          }, 1300);
+          return;
+        }
+
+        const result = judgeRps(playerHand, enemyHand);
+
+        runJankenSequence({
+          playerHand,
+          enemyHand,
+          onReveal: () => {
+            const badgeText = result === 'win' ? '🛡️ ガードせいこう!' : (result === 'draw' ? 'あいこ！' : 'こうげきHIT!');
+            rpsClashEl.innerHTML = `
+              <div class="rps-vs-pill">
+                <span>${RPS_INFO[playerHand].icon}</span>
+                <span class="rps-vs-mid">VS</span>
+                <span>${RPS_INFO[enemyHand].icon}</span>
+                <span class="rps-result-badge ${result}">${badgeText}</span>
+              </div>
+            `;
+            battleLogMain.textContent = 'ポぉン！！';
+            battleLogSub.textContent = result === 'win'
+              ? `${ally.name} の ガードせいこう！`
+              : (result === 'draw' ? 'あいこ！ すこし ダメージ！' : `${enemy.name} の こうげきが とおる！`);
+          },
+          onDamage: () => {
+            let dmg = 0;
+            if (result === 'win') {
+              dmg = 0;
+              SFX.nice();
+              battleLogMain.textContent = `かち！ ${ally.name}の 🛡️ガードせいこう！`;
+              battleLogSub.textContent = '0ダメージ！ つぎは みかたの こうげきターン！';
+            } else if (result === 'draw') {
+              dmg = Math.max(1, Math.ceil(enemy.atk * 0.4));
+              SFX.tap();
+              battleLogMain.textContent = `あいこ！ ${dmg}ダメージを うけた！`;
+              battleLogSub.textContent = ally.hp - dmg <= 0 ? `${ally.name}は つかれちゃった…` : 'つぎは みかたの こうげきターン！';
+            } else {
+              dmg = enemy.atk;
+              SFX.lose();
+              battleLogMain.textContent = `まけ… ${enemy.name}の こうげき！ ${dmg}ダメージ！`;
+              battleLogSub.textContent = ally.hp - dmg <= 0 ? `${ally.name}は つかれちゃった…` : 'つぎは みかたの こうげきターン！';
+            }
+
+            ally.hp = Math.max(0, ally.hp - dmg);
+            renderArena();
+            const allyCard = document.getElementById('ally-card-' + allyIdx);
+            const enemyCard = document.getElementById('enemy-card-' + enemyIdx);
+            if (enemyCard) {
+              enemyCard.classList.remove('lunge-down');
+              void enemyCard.offsetWidth;
+              enemyCard.classList.add('lunge-down');
+            }
+            if (dmg > 0 && allyCard) {
+              triggerShake(allyCard);
+              spawnFloatingText(allyCard, `-${dmg}`, '');
+            } else if (allyCard) {
+              spawnFloatingText(allyCard, '🛡️ GUARD!', 'nice');
+            }
+
+            if (battleState.allies.every((a) => a.hp <= 0)) {
+              battleState.ended = true;
+              return true;
+            }
+            return false;
+          },
+          onComplete: (lost) => {
+            if (lost) {
+              finishBattle(false);
+              return;
+            }
+            if (!battleState || battleState.ended) return;
+            battleState.allyCursor = (allyIdx + 1) % battleState.allies.length;
+            battleState.enemyCursor = (enemyIdx + 1) % battleState.enemies.length;
+            battleState.resolving = false;
+            battleState.phase = 'ally_attack';
+            renderPhaseControls();
+          }
+        });
+      }
+
+      function finishBattle(isWin) {
+        stopBattleTimers();
+        if (!battleState) return;
+        const stage = battleState.stage;
+
+        if (isWin) {
+          BGM.stop();
+          SFX.win();
+          setTimeout(() => {
+            if (modalBackdrop.classList.contains('open') && currentScreen === 'battle') {
+              BGM.start('victory');
+            }
+          }, 520);
+          const isFirstClear = !saveData.clearedStages.includes(stage.id);
+          let extraMsg = '';
+
+          if (isFirstClear) {
+            saveData.clearedStages.push(stage.id);
+            if (stage.expReward > 0) {
+              saveData.party.forEach((id) => {
+                const entry = saveData.owned[id];
+                entry.count += stage.expReward;
+                entry.lv = calcLv(entry.count);
+              });
+              extraMsg = `初クリア ほうしゅう！\nしゅつげき チームの EXP +${stage.expReward}（ほかく数アップ）！`;
+              if (stage.id === 1) extraMsg += '\n全員HPかいふく！';
+            }
+            if (stage.badge && !saveData.badges.includes(stage.badge)) {
+              saveData.badges.push(stage.badge);
+              extraMsg = `🏅「${stage.badge}」バッジを ゲットした！`;
+            }
+            persistSave();
+          } else {
+            extraMsg = 'なんども クリア！ ナイスバトル！';
+          }
+
+          openModal({
+            title: '🎉 しょうり！',
+            visualHTML: stage.badge && isFirstClear
+              ? '<div style="font-size:64px;">🏅</div>'
+              : `<div class="monster-svg-wrap">${createMonsterSVG(saveData.party[0] || stage.enemies[0].id, 112, false)}</div>`,
+            body: `Stage ${stage.id}「${stage.name}」クリア！\n${extraMsg}`,
+            buttons: [
+              {
+                label: 'ステージ せんたくへ',
+                className: 'btn-primary',
+                onClick: () => {
+                  showBattleSelectView();
+                  renderBattleSelect();
+                }
+              },
+              {
+                label: 'ホームへ もどる',
+                className: 'btn-light',
+                onClick: () => goToScreen('home')
+              }
+            ]
+          });
+        } else {
+          BGM.stop();
+          SFX.lose();
+          setTimeout(() => {
+            if (modalBackdrop.classList.contains('open') && currentScreen === 'battle') {
+              BGM.start('defeat');
+            }
+          }, 420);
+          openModal({
+            title: '😢 まけてしまった…',
+            visualHTML: '<div style="font-size:56px;">💪</div>',
+            body: 'やせいモードで なかまを ふやすと\nレベルアップして つよくなるよ！',
+            buttons: [
+              {
+                label: 'もう一度',
+                className: 'btn-primary',
+                onClick: () => startBattle(stage.id)
+              },
+              {
+                label: 'やせいで強くする',
+                className: 'btn-green',
+                onClick: () => goToScreen('wild')
+              }
+            ]
+          });
+        }
+      }
+
+      // ④ Dex & Team Screen
+      function openForceReleaseModal(newMon, onKeptNew) {
+        const isForce = Boolean(newMon);
+        const candidates = isForce
+          ? [{ ...newMon, _isNew: true }, ...saveData.box.slice().reverse()]
+          : saveData.box.slice().reverse();
+        const selectedUids = new Set();
+
+        modalTitle.textContent = isForce
+          ? '📦 BOXが 99たいで いっぱい！'
+          : `📦 ボックスせいり（${saveData.box.length} / ${MAX_BOX_SIZE}）`;
+        modalVisual.innerHTML = '';
+        modalVisual.style.display = 'none';
+        modalBody.textContent = '';
+
+        const note = document.createElement('div');
+        note.className = 'cloud-status-note';
+        note.textContent = isForce
+          ? 'これ以上 もちきれないよ！ やせいに かえす モンスターを 1たい以上 えらんでね（にがすまで すすめません）。'
+          : 'やせいに かえしたい モンスターを タップして えらんでね。';
+        modalBody.appendChild(note);
+
+        const listEl = document.createElement('div');
+        listEl.className = 'box-list';
+        modalBody.appendChild(listEl);
+
+        if (candidates.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center; padding:18px; font-size:13px; color:#64748b; font-weight:700;">まだ BOXに モンスターが いません</div>';
+        } else {
+          candidates.forEach((mon) => {
+            const m = MONSTERS[mon.id];
+            if (!m) return;
+            const rInfo = RARITY_INFO[mon.rarity] || RARITY_INFO.normal;
+            const row = document.createElement('div');
+            row.className = 'box-item' + (mon._isNew ? ' new-catch' : '');
+            row.innerHTML = `
+              ${createMonsterSVG(mon.id, 38, false)}
+              <div class="box-item-info">
+                <div class="box-item-name">
+                  <span>${m.name}</span>
+                  ${renderRarityBadgeHTML(mon.rarity)}
+                  ${mon._isNew ? '<span style="font-size:10px; background:#f59e0b; color:#fff; padding:1px 6px; border-radius:999px;">NEW</span>' : ''}
+                </div>
+                <div class="box-item-sub">HP ${mon.statHp} / ATK ${mon.statAtk} ・ ${rInfo.label}</div>
+              </div>
+              <span class="box-check">✓</span>
+            `;
+            row.addEventListener('click', () => {
+              if (selectedUids.has(mon.uid)) {
+                selectedUids.delete(mon.uid);
+                row.classList.remove('selected');
+              } else {
+                selectedUids.add(mon.uid);
+                row.classList.add('selected');
+              }
+              btnConfirm.disabled = selectedUids.size === 0;
+              btnConfirm.textContent = selectedUids.size > 0
+                ? `${selectedUids.size}たいを やせいに かえす`
+                : 'えらんでね';
+            });
+            listEl.appendChild(row);
+          });
+        }
+
+        modalActions.innerHTML = '';
+        modalActions.classList.remove('row');
+
+        const btnConfirm = document.createElement('button');
+        btnConfirm.type = 'button';
+        btnConfirm.className = 'btn btn-danger';
+        btnConfirm.disabled = true;
+        btnConfirm.textContent = 'えらんでね';
+        btnConfirm.addEventListener('click', () => {
+          if (selectedUids.size === 0) return;
+          const releaseNew = isForce && selectedUids.has(newMon.uid);
+          saveData.box = saveData.box.filter((b) => !selectedUids.has(b.uid));
+          if (isForce && !releaseNew) {
+            saveData.box.push(newMon);
+          }
+          persistSave();
+          SFX.tap();
+          closeModal();
+          showToast(`${selectedUids.size}たいを やせいに かえしたよ！`);
+          if (isForce) {
+            if (!releaseNew && onKeptNew) {
+              onKeptNew();
+            } else {
+              resetWildToIdle();
+            }
+          } else {
+            renderDex();
+          }
+        });
+        modalActions.appendChild(btnConfirm);
+
+        if (!isForce) {
+          const btnClose = document.createElement('button');
+          btnClose.type = 'button';
+          btnClose.className = 'btn btn-light';
+          btnClose.textContent = 'とじる';
+          btnClose.addEventListener('click', closeModal);
+          modalActions.appendChild(btnClose);
+        }
+
+        modalBackdrop.classList.add('open');
+      }
+
+      function renderDex() {
+        const container = document.getElementById('dex-container');
+        const caughtCount = MONSTER_ORDER.filter((id) => saveData.owned[id].caught).length;
+        document.getElementById('dex-caught-text').textContent = `つかまえた かず：${caughtCount} / ${MONSTER_ORDER.length}`;
+        document.getElementById('dex-team-text').textContent = `チーム：${saveData.party.length} / 3`;
+        const boxText = document.getElementById('dex-box-text'); if (boxText) boxText.textContent = `📦 もちもの BOX：${(saveData.box || []).length} / ${MAX_BOX_SIZE}`;
+
+        container.innerHTML = '';
+        ROW_GROUPS.forEach((group) => {
+          const title = document.createElement('div');
+          title.className = 'dex-section-title';
+          title.textContent = group.label;
+          container.appendChild(title);
+
+          const grid = document.createElement('div');
+          grid.className = 'dex-grid';
+
+          group.ids.forEach((id) => {
+            const m = MONSTERS[id];
+            const entry = saveData.owned[id];
+            const inTeam = saveData.party.includes(id);
+            const rKey = entry.rarity || 'normal';
+            const card = document.createElement('div');
+            card.className = 'dex-card'
+              + (!entry.caught ? ' uncaught' : ` rarity-${rKey}`)
+              + (inTeam ? ' in-team' : '');
+
+            if (!entry.caught) {
+              card.innerHTML = `
+                <div>${createMonsterSVG(id, 84, true)}</div>
+                <div class="dex-name">？？？</div>
+                <div class="dex-role">みはっけん</div>
+                <div class="dex-count">やせいで「${m.char}」をさがそう</div>
+              `;
+            } else {
+              const st = getEffectiveStats(id);
+              card.innerHTML = `
+                ${inTeam ? '<span class="team-badge">TEAM</span>' : ''}
+                <div class="monster-svg-wrap" style="animation-duration:3.2s;">${createMonsterSVG(id, 84, false)}</div>
+                ${renderRarityBadgeHTML(rKey)}
+                <div class="dex-name">${m.name}</div>
+                <div class="dex-role">${m.role}・Lv.${st.lv}</div>
+                <div class="dex-stats">
+                  <span>HP ${st.hp}</span>
+                  <span>ATK ${st.atk}</span>
+                </div>
+                ${renderHandsMiniHTML(entry.hands)}
+                <div class="dex-count">ほかく数：${entry.count}</div>
+              `;
+              card.addEventListener('click', () => togglePartyMember(id));
+            }
+            grid.appendChild(card);
+          });
+
+          container.appendChild(grid);
+        });
+      }
+
+      function togglePartyMember(id) {
+        if (!saveData.owned[id].caught) return;
+        const idx = saveData.party.indexOf(id);
+        if (idx >= 0) {
+          saveData.party.splice(idx, 1);
+          SFX.tap();
+          showToast(`${MONSTERS[id].name}を チームから はずしました`);
+        } else {
+          if (saveData.party.length >= 3) {
+            showToast('チームは さいだい 3たい までです！');
+            return;
+          }
+          saveData.party.push(id);
+          SFX.tap();
+          showToast(`${MONSTERS[id].name}を チームに いれました！`);
+        }
+        persistSave();
+        renderDex();
+      }
+
+      // Reset save confirmation modal
+      function promptResetSave() {
+        openModal({
+          title: 'セーブデータを けしますか？',
+          visualHTML: '<div style="font-size:48px;">⚠️</div>',
+          body: 'ずかん・レベル・チーム・バッジが\nすべて さいしょに もどります。',
+          row: true,
+          buttons: [
+            { label: 'やめる', className: 'btn-light' },
+            {
+              label: 'けす',
+              className: 'btn-danger',
+              onClick: () => {
+                saveData = createDefaultSave();
+                persistSave();
+                updateMuteUI();
+                resetWildToIdle();
+                renderHome();
+                renderDex();
+                renderBattleSelect();
+                showToast('セーブデータを しょきかしました');
+              }
+            }
+          ]
+        });
+      }
+
+      // Wire up Event Listeners
+      document.getElementById('btn-home-top').addEventListener('click', () => {
+        SFX.tap();
+        goToScreen('home');
+      });
+
+      document.getElementById('btn-mute').addEventListener('click', () => {
+        saveData.muted = !saveData.muted;
+        persistSave();
+        updateMuteUI();
+        BGM.syncMute();
+        if (saveData.muted && window.speechSynthesis) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        if (!saveData.muted) SFX.tap();
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SFX.tap();
+          goToScreen(btn.dataset.nav);
+        });
+      });
+
+      document.getElementById('btn-go-wild').addEventListener('click', () => { SFX.tap(); goToScreen('wild'); });
+      document.getElementById('btn-go-battle').addEventListener('click', () => { SFX.tap(); goToScreen('battle'); });
+      document.getElementById('btn-go-dex').addEventListener('click', () => { SFX.tap(); goToScreen('dex'); });
+      document.getElementById('btn-open-cloud').addEventListener('click', () => { SFX.tap(); openCloudModal(); });
+      document.getElementById('btn-open-reset').addEventListener('click', () => { SFX.tap(); promptResetSave(); });
+      const btnBoxManage = document.getElementById('btn-open-box-manage'); if (btnBoxManage) btnBoxManage.addEventListener('click', () => { SFX.tap(); openForceReleaseModal(null, null); });
+
+      camToggleBtn.addEventListener('click', () => toggleCamera());
+      document.getElementById('btn-shutter').addEventListener('click', handleShutterClick);
+      document.getElementById('btn-pick-photo').addEventListener('click', () => {
+        photoFileInput.value = '';
+        photoFileInput.click();
+      });
+      photoFileInput.addEventListener('change', handleFileSelected);
+
+      document.querySelectorAll('[data-row-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeRowTab = tab.dataset.rowTab;
+          document.querySelectorAll('[data-row-tab]').forEach((t) => {
+            t.classList.toggle('active', t.dataset.rowTab === activeRowTab);
+          });
+          SFX.tap();
+          renderScanButtons();
+        });
+      });
+
+      wildTapTarget.addEventListener('click', handleWildTap);
+
+      document.getElementById('btn-battle-quit').addEventListener('click', () => {
+        SFX.tap();
+        stopBattleTimers();
+        showBattleSelectView();
+        renderBattleSelect();
+      });
+
+      // Init
+      renderScanButtons();
+      let firstGestureDone = false;
+      document.addEventListener('pointerdown', () => {
+        if (firstGestureDone) return;
+        firstGestureDone = true;
+        if (!saveData.muted && currentScreen === 'home') {
+          ensureAudio();
+          BGM.start('home');
+        }
+      }, { once: true });
+
+      updateMuteUI();
+      updateCloudBtnUI();
+      goToScreen('home');
+    })();
+  </script>
+</body>
+</html>
